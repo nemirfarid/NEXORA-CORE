@@ -23,13 +23,14 @@ Requires a valid OIDC Bearer access token. The endpoint is read-only and returns
     {
       "slug": "beautizy",
       "name": "BEAUTIZY",
-      "membership_active": true
+      "membership_active": true,
+      "module_count": 3
     }
   ]
 }
 ```
 
-The example is illustrative only; the API returns database-backed values for the authenticated caller.
+The example is illustrative only; the API returns database-backed values for the authenticated caller. The sample module count is shown for a caller who has `registry:read` in that application.
 
 ## Security and lifecycle
 
@@ -38,6 +39,7 @@ The example is illustrative only; the API returns database-backed values for the
 - Unknown identities receive `registered=false` and an empty applications array.
 - Inactive identities receive no memberships.
 - Only active memberships to enabled applications are returned.
+- `module_count` is an integer only when the caller has the app-scoped `registry:read` permission; otherwise it is `null`. Counts include registry metadata only, never application business data.
 - No role grants, audit records, settings, integration secrets or application business records are returned.
 - Each application operation must still perform its own permission check; presence in this context is not a substitute for RBAC.
 - The endpoint does not claim that OIDC PKCE, provider provisioning or production identity lifecycle is complete.
