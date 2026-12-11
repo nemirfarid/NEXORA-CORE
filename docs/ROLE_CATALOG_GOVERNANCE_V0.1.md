@@ -29,14 +29,13 @@ Cette option évite la duplication de codes de rôle tout en rendant vérifiable
 
 ## 3. Matrice de risque proposée (classes, pas rôles existants)
 
-| Classe | Exemples de capacité | Politique minimale proposée |
+| Niveau | Exemples de capacité | Politique minimale proposée |
 |---|---|---|
-| R0 — lecture limitée | lecture d'un registre non sensible | approbation indépendante standard |
-| R1 — opérationnel | modification de données de configuration applicative | approbateur habilité distinct du demandeur |
-| R2 — données sensibles / administration métier | accès à données restreintes ou administration d'utilisateurs | approbation renforcée + exécutant distinct |
-| R3 — contrôle de sécurité | gestion des rôles, permissions, approbateurs, politiques ou audit | double contrôle/quorum, séparation demandeur-approbateur-exécutant, procédure de secours indépendante |
+| Faible | lecture limitée d'un registre non sensible, sans capacité de modification | approbation selon la politique de l'application ; aucune élévation implicite |
+| Élevé | modification de configuration, accès à des données restreintes ou administration métier | approbateur habilité distinct du demandeur ; exécution séparée lorsque l'impact le justifie |
+| Critique | gestion des rôles, permissions, approbateurs, politiques de sécurité ou audit | double contrôle ou quorum, demandeur/approbateur/exécutant distincts et procédure de secours indépendante |
 
-Ces classes ne sont pas des permissions ni des niveaux déjà présents dans le code. Chaque rôle devra être classé après analyse de ses permissions effectives et des données réellement accessibles.
+Ces trois niveaux correspondent au principe de classification accepté le 12 décembre 2026. Ils ne sont pas des permissions ni des niveaux déjà présents dans le code. Chaque rôle devra être classé après analyse de ses permissions effectives et des données réellement accessibles.
 
 ## 4. Matrice d'éligibilité par application : état honnête
 
@@ -69,4 +68,4 @@ Les rôles de test ne doivent pas être copiés dans cette matrice. Aucun rôle 
 
 ## 7. Décision du lot
 
-La revue documentaire est terminée ; la matrice applicative reste volontairement « non définie » faute de catalogue réel. Aucun changement runtime ou de schéma n'est justifié à ce stade. La prochaine action sûre consiste à obtenir un inventaire contrôlé des rôles/mappings d'une base réelle et à faire valider leur classification, avant de créer `application_roles` ou des permissions d'approbation.
+La revue documentaire est terminée ; la matrice applicative reste volontairement « non définie » faute de catalogue réel. Le principe accepté prévoit trois niveaux de risque (faible, élevé, critique) ; aucun rôle n'est encore classé. Aucun changement runtime ou de schéma n'est justifié à ce stade. La prochaine action sûre consiste à obtenir un inventaire contrôlé des rôles/mappings d'une base réelle et à faire valider leur classification, avant de créer `application_roles` ou des permissions d'approbation.
