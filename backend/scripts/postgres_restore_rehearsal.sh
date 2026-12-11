@@ -95,7 +95,7 @@ assert_query "SELECT count(*) FROM audit_events WHERE action='restore.probe'" "1
 psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
 GRANT USAGE ON SCHEMA public TO nexora_app;
 GRANT SELECT ON application_modules, audit_events TO nexora_app;
-GRANT INSERT ON application_modules TO nexora_app;
+GRANT INSERT ON application_modules, audit_events TO nexora_app;
 BEGIN;
 SET LOCAL ROLE nexora_app;
 DO $restore_check$
@@ -125,6 +125,20 @@ BEGIN
     RAISE EXCEPTION 'runtime role cannot insert a module in its application scope';
   END IF;
 
+  INSERT INTO audit_events (
+    id, application_id, actor_issuer, actor_subject, action,
+    resource_type, resource_id, outcome, metadata_json
+  ) VALUES (
+    '00000000-0000-4000-8000-000000000006',
+    '00000000-0000-4000-8000-000000000001',
+    'https://restore-rehearsal.invalid', 'ci-runtime-probe',
+    'restore.runtime.probe', 'application_module',
+    '00000000-0000-4000-8000-000000000004', 'success', '{"runtime": true}'
+  );
+  IF (SELECT count(*) FROM audit_events WHERE action='restore.runtime.probe') <> 1 THEN
+    RAISE EXCEPTION 'runtime role cannot append an audit event in its application scope';
+  END IF;
+
   BEGIN
     INSERT INTO application_modules (
       id, application_id, module_key, display_name, is_enabled, config_json
@@ -134,6 +148,23 @@ BEGIN
       'restore-cross-app-write-probe', 'Cross-app write probe', true, '{}'
     );
     RAISE EXCEPTION 'runtime role unexpectedly inserted a module for another application';
+  EXCEPTION
+    WHEN insufficient_privilege THEN
+      NULL;
+  END;
+
+  BEGIN
+    INSERT INTO audit_events (
+      id, application_id, actor_issuer, actor_subject, action,
+      resource_type, resource_id, outcome, metadata_json
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000007',
+      '00000000-0000-4000-8000-000000000099',
+      'https://restore-rehearsal.invalid', 'ci-runtime-probe',
+      'restore.cross-app.probe', 'application_module',
+      'forbidden-resource', 'success', '{"runtime": true}'
+    );
+    RAISE EXCEPTION 'runtime role unexpectedly inserted an audit event for another application';
   EXCEPTION
     WHEN insufficient_privilege THEN
       NULL;
