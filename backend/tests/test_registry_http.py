@@ -224,3 +224,22 @@ def test_registry_http_denies_requests_immediately_after_membership_revocation(t
         client.close()
         application.state.engine.dispose()
 
+
+
+def test_role_and_membership_administration_endpoints_are_not_exposed(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        # There is deliberately no self-service route for granting roles,
+        # changing memberships or editing role-permission mappings.
+        forbidden_admin_paths = (
+            "/api/v1/roles",
+            "/api/v1/memberships",
+            "/api/v1/applications/beautizy/memberships",
+            "/api/v1/applications/beautizy/role-permissions",
+        )
+        for path in forbidden_admin_paths:
+            response = client.post(path, json={"role": "admin", "identity_id": PRINCIPAL.subject})
+            assert response.status_code == 404, path
+    finally:
+        client.close()
+        application.state.engine.dispose()
