@@ -535,3 +535,58 @@ def test_core_roles_read_excludes_roles_from_inactive_memberships_and_identities
     finally:
         client.close()
         application.state.engine.dispose()
+
+def test_core_users_read_excludes_inactive_memberships_and_identities(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        with application.state.session_factory() as session:
+            beautizy = session.scalar(select(Application).where(Application.slug == "beautizy"))
+            assert beautizy is not None
+            inactive_membership_identity = Identity(
+                issuer="https://issuer.example",
+                subject="inactive-membership-user",
+            )
+            inactive_identity = Identity(
+                issuer="https://issuer.example",
+                subject="inactive-identity-user",
+                is_active=False,
+            )
+            inactive_membership_role = Role(code="inactive_membership_user_role")
+            inactive_identity_role = Role(code="inactive_identity_user_role")
+            session.add_all([
+                inactive_membership_identity, inactive_identity,
+                inactive_membership_role, inactive_identity_role,
+            ])
+            session.flush()
+            inactive_membership = Membership(
+                identity_id=inactive_membership_identity.id,
+                application_id=beautizy.id,
+                is_active=False,
+            )
+            inactive_identity_membership = Membership(
+                identity_id=inactive_identity.id,
+                application_id=beautizy.id,
+                is_active=True,
+            )
+            session.add_all([inactive_membership, inactive_identity_membership])
+            session.flush()
+            session.add_all([
+                MembershipRole(membership_id=inactive_membership.id, role_id=inactive_membership_role.id),
+                MembershipRole(membership_id=inactive_identity_membership.id, role_id=inactive_identity_role.id),
+            ])
+            session.commit()
+
+        response = client.get(
+            "/api/v1/core/users",
+            params={"application_slug": "beautizy"},
+        )
+        assert response.status_code == 200
+        users = response.json()["users"]
+        assert len(users) == 1
+        assert users[0]["subject"] == PRINCIPAL.subject
+        returned_subjects = {user["subject"] for user in users}
+        assert "inactive-membership-user" not in returned_subjects
+        assert "inactive-identity-user" not in returned_subjects
+    finally:
+        client.close()
+        application.state.engine.dispose()

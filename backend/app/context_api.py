@@ -192,7 +192,11 @@ def read_core_users(
         .join(Membership, Membership.identity_id == Identity.id)
         .outerjoin(MembershipRole, MembershipRole.membership_id == Membership.id)
         .outerjoin(Role, Role.id == MembershipRole.role_id)
-        .where(Membership.application_id == application_id)
+        .where(
+            Membership.application_id == application_id,
+            Membership.is_active.is_(True),
+            Identity.is_active.is_(True),
+        )
         .order_by(Identity.subject, Role.code)
     ).all()
 
