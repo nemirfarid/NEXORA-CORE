@@ -149,3 +149,72 @@ def test_current_identity_endpoint_returns_only_verified_identity(monkeypatch, t
         "issuer": "https://identity.example.dz/issuer",
         "subject": "verified-subject",
     }
+
+
+@pytest.mark.parametrize(
+    ("claim_changes", "expected_error"),
+    [
+        ({"iss": "https://attacker.example/issuer"}, jwt.InvalidIssuerError),
+        ({"exp": int(time.time()) - 60}, jwt.ExpiredSignatureError),
+        ({"exp": None}, jwt.MissingRequiredClaimError),
+        ({"iat": None}, jwt.MissingRequiredClaimError),
+        ({"sub": None}, jwt.MissingRequiredClaimError),
+    ],
+)
+def test_decode_access_token_rejects_invalid_required_claims(
+    monkeypatch, claim_changes, expected_error
+):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    claims = {
+        "iss": settings.oidc_issuer,
+        "aud": settings.oidc_audience,
+        "sub": "subject-abc",
+        "iat": now,
+        "exp": now + 300,
+    }
+    claims.update(claim_changes)
+    claims = {key: value for key, value in claims.items() if value is not None}
+    token = jwt.encode(claims, private_key, algorithm="RS256")
+
+    with pytest.raises(expected_error):
+        decode_access_token(token, settings)
+
+
+def test_decode_access_token_rejects_non_rs256_algorithm(monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": settings.oidc_audience,
+            "sub": "subject-abc",
+            "iat": now,
+            "exp": now + 300,
+        },
+        "not-a-rsa-key",
+        algorithm="HS256",
+    )
+
+    with pytest.raises(jwt.InvalidAlgorithmError):
+        decode_access_token(token, settings)
