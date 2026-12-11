@@ -67,7 +67,7 @@ jobs:
             --report-format json --report-path /repo/gitleaks-report.json
           scan_status=$?
           if [ -f "$GITHUB_WORKSPACE/gitleaks-report.json" ]; then
-            jq -r '.[] | "rule=\\(.RuleID) file=\\(.File) line=\\(.StartLine) commit=\\(.Commit) description=\\(.Description)"' \
+            jq -r '.[] | "rule=\(.RuleID) file=\(.File) line=\(.StartLine) commit=\(.Commit) description=\(.Description)"' \
               "$GITHUB_WORKSPACE/gitleaks-report.json"
             rm -f "$GITHUB_WORKSPACE/gitleaks-report.json"
           fi
