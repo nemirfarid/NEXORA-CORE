@@ -118,11 +118,12 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 
 ## Latest verification — 2026-12-11
 
-- Current validated implementation commit: `0d5b376d79025adbe92cfd768c2bbbeb8da75177` on `work/technical-foundation-v0.2`.
-- Backend workflow run `48863503450`: frontend checks/build passed; PostgreSQL container startup, migrations and restricted application-role provisioning passed; **82 backend tests passed**; the PostgreSQL 16 custom-format migration/backup/restore rehearsal passed.
-- Restore evidence from the job log: `PostgreSQL migration + custom-format backup/restore rehearsal passed.` The rehearsal checks restored application, module and audit records, Alembic revision, RLS and append-only triggers. This is an isolated CI rehearsal, not production recovery certification.
-- Security workflow run `48863503331`: all jobs passed — full-history Gitleaks, JavaScript dependency audit and Python dependency audit.
-- The earlier restore failure was caused by a newer client emitting `transaction_timeout`, unsupported by PostgreSQL 16. The rehearsal now runs PostgreSQL 16's own `pg_dump` and `pg_restore` binaries inside the PostgreSQL service container.
+- Current validated implementation commit: `0ac854141365bc7d1864a3ddd536d71eb1124205` on `work/technical-foundation-v0.2`.
+- OIDC verifier hardening: reject empty, whitespace-containing and over-16-KiB bearer tokens before JWKS lookup; enforce OIDC `sub` as non-empty printable ASCII, no surrounding whitespace and at most 255 characters. Regression tests cover oversize input, malformed whitespace and invalid subject values.
+- Backend CI passed on push run `48868969391` and PR run `48868979009`: PostgreSQL initialization, migrations and restricted-role provisioning passed; **89 backend tests passed**; the PostgreSQL 16 migration + custom-format backup/restore rehearsal passed. Both frontend jobs passed lockfile reproducibility, TypeScript check and Vite build.
+- Security Audit passed on push run `48868969370` and PR run `48868979126`: full-history Gitleaks, Python dependency audit and JavaScript dependency audit all passed.
+- The OIDC test fixture's weak HMAC key was lengthened in commit `0ac8541`; the previous PyJWT `InsecureKeyLengthWarning` no longer appears in the 89-test run. GitHub Actions still emits upstream Node.js 20 deprecation notices for the pinned `actions/checkout@v4` and `actions/setup-python@v5` actions; these are workflow-runtime warnings, not application test failures.
+- PostgreSQL restore rehearsal remains an isolated automated CI check, not production recovery certification.
 - PR #1 remains open and draft, not merged; base `main` remains at `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
-- Remaining gates: identity-provider selection and browser PKCE; controlled provisioning; complete frontend snapshot migration; export isolation; ABAC for non-registry resources; human approvals; accessibility/localization regression; production-like backup/restore and incident runbooks; TLS, monitoring and deployment configuration; independent security review.
+- Remaining gates: identity-provider selection and browser Authorization Code + PKCE integration; controlled identity/membership provisioning; complete frontend snapshot migration; export isolation; ABAC for non-registry resources; human approvals; accessibility/localization regression; production-like backup/restore and incident runbooks; TLS, monitoring and deployment configuration; independent security review.
 - No changes were made to BEAUTIZY, MEDIZY or ILMIZY repositories or production systems.
