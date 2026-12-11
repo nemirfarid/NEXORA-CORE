@@ -184,3 +184,18 @@ def test_registry_http_rejects_empty_or_null_patch(tmp_path):
     finally:
         client.close()
         application.state.engine.dispose()
+
+
+
+def test_registry_http_rejects_credential_like_config_keys(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        response = client.post("/api/v1/applications/beautizy/modules", json={
+            "module_key": "unsafe-config",
+            "display_name": "Unsafe",
+            "config_json": {"nested": {"api_token": "must-not-be-stored"}},
+        })
+        assert response.status_code == 422
+    finally:
+        client.close()
+        application.state.engine.dispose()
