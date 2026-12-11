@@ -4,7 +4,10 @@ from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
 from app.config import Settings
 from app.db.base import Base
-from app.db.models import (\n    Application, ApplicationModule, Identity, Membership, MembershipRole,\n    Permission, Role, RolePermission,\n)
+from app.db.models import (
+    Application, ApplicationModule, Identity, Membership, MembershipRole,
+    Permission, Role, RolePermission,
+)
 from app.db.session import get_db_session
 from app.main import create_app
 
