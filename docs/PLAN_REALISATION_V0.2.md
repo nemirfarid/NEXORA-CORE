@@ -178,3 +178,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Frontend CI validation is pending for this change; no build or test pass is claimed until GitHub Actions completes.
 
 - Follow-up commit `d4769c44ba60837aa4cd18ba99f84d9de5130aef` ensures a failed legacy snapshot request does not route these two API-backed screens into the generic snapshot error view; their registry-specific loading/error/empty states remain visible.
+
+- CI initially caught TypeScript nullability errors because the new API-only navigation path bypasses the legacy snapshot guard. Commit `3492ffbbbb4dd44653f1565fd7917f230e6a044e` adds non-null assertions only inside the remaining demo-snapshot render branch; this does not add a fallback or alter API registry data. Revalidation is pending.
