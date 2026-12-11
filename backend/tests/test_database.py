@@ -64,3 +64,30 @@ def test_alembic_upgrade_and_downgrade(tmp_path):
         assert expected.issubset(set(inspect(engine).get_table_names()))
     finally:
         engine.dispose()
+
+def test_unique_identity_and_foreign_key_constraints_are_enforced(tmp_path):
+    import pytest
+    from sqlalchemy.exc import IntegrityError
+
+    from app.db.models import Identity, Membership
+
+    database = tmp_path / "constraints.sqlite"
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    Base.metadata.create_all(engine)
+    factory = build_session_factory(engine)
+    try:
+        with factory() as session:
+            session.add(Identity(issuer="https://issuer.example", subject="duplicate-subject"))
+            session.commit()
+        with factory() as session:
+            session.add(Identity(issuer="https://issuer.example", subject="duplicate-subject"))
+            with pytest.raises(IntegrityError):
+                session.commit()
+            session.rollback()
+        with factory() as session:
+            session.add(Membership(identity_id="missing-identity", application_id="missing-application"))
+            with pytest.raises(IntegrityError):
+                session.commit()
+            session.rollback()
+    finally:
+        engine.dispose()
