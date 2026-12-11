@@ -180,3 +180,11 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Follow-up commit `d4769c44ba60837aa4cd18ba99f84d9de5130aef` ensures a failed legacy snapshot request does not route these two API-backed screens into the generic snapshot error view; their registry-specific loading/error/empty states remain visible.
 
 - CI initially caught TypeScript nullability errors because the new API-only navigation path bypasses the legacy snapshot guard. Commit `3492ffbbbb4dd44653f1565fd7917f230e6a044e` adds non-null assertions only inside the remaining demo-snapshot render branch; this does not add a fallback or alter API registry data. Revalidation is pending.
+
+
+## API-mode isolation of unmigrated sections — 2026-12-11
+
+- Corrected the API-mode navigation gate so the Dashboard, Integrations, Users, Roles, Audit and Settings sections always display the localized snapshot-unavailable state until each has a real server contract. They no longer render demo-shaped snapshot data even if the legacy snapshot endpoint returns a payload.
+- Applications and Modules remain the only sections rendering server data, sourced from the permission-filtered CORE registry DTO. Demo mode is unchanged.
+- Code commit: `afd750649d28ef62f3239456e7c421e838262829`; documentation commit: `dd650a6c872d631daba068f294e1023ceaac5951`.
+- Backend CI push run `48873292863` and Security Audit push run `48873292847` were still running at documentation time. No result is claimed until they finish.
