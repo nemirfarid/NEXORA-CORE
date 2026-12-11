@@ -50,6 +50,8 @@ def build_client(tmp_path):
             RolePermission(role_id=manager.id, permission_id=manage.id),
             RolePermission(role_id=reader.id, permission_id=read.id),
             RolePermission(role_id=reader.id, permission_id=audit_read.id),
+            RolePermission(role_id=reader.id, permission_id=users_read.id),
+            RolePermission(role_id=reader.id, permission_id=roles_read.id),
         ])
         session.commit()
 
@@ -401,6 +403,70 @@ def test_core_audit_read_requires_authentication(tmp_path):
             "application_slug": "beautizy",
         })
         assert response.status_code == 401
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_core_users_read_is_application_scoped_and_permission_gated(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        with application.state.session_factory() as session:
+            medizy = session.scalar(select(Application).where(Application.slug == "medizy"))
+            assert medizy is not None
+            other_identity = Identity(issuer="https://issuer.example", subject="private-medizy-subject")
+            session.add(other_identity)
+            session.flush()
+            session.add(Membership(identity_id=other_identity.id, application_id=medizy.id))
+            session.commit()
+
+        response = client.get("/api/v1/core/users", params={"application_slug": "beautizy"})
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["contract_version"] == "nexora.core.users.v1"
+        assert payload["application_slug"] == "beautizy"
+        assert len(payload["users"]) == 1
+        user = payload["users"][0]
+        assert user["subject"] == PRINCIPAL.subject
+        assert set(user["role_codes"]) == {"registry_manager", "registry_reader"}
+        assert "issuer" not in user
+
+        denied = client.get("/api/v1/core/users", params={"application_slug": "medizy"})
+        assert denied.status_code == 403
+        assert "private-medizy-subject" not in str(denied.json())
+        assert client.get("/api/v1/core/users", params={"application_slug": "invalid slug"}).status_code == 422
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_core_roles_read_returns_only_roles_assigned_in_requested_application(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        response = client.get("/api/v1/core/roles", params={"application_slug": "beautizy"})
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["contract_version"] == "nexora.core.roles.v1"
+        assert payload["application_slug"] == "beautizy"
+        by_code = {role["code"]: role for role in payload["roles"]}
+        assert set(by_code) == {"registry_manager", "registry_reader"}
+        assert set(by_code["registry_reader"]["permissions"]) == {
+            "registry:read", "audit:read", "users:read", "roles:read",
+        }
+
+        denied = client.get("/api/v1/core/roles", params={"application_slug": "medizy"})
+        assert denied.status_code == 403
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_core_users_and_roles_reads_require_authentication(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        application.dependency_overrides.pop(get_current_principal)
+        assert client.get("/api/v1/core/users", params={"application_slug": "beautizy"}).status_code == 401
+        assert client.get("/api/v1/core/roles", params={"application_slug": "beautizy"}).status_code == 401
     finally:
         client.close()
         application.state.engine.dispose()
