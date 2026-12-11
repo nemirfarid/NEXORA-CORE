@@ -16,6 +16,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nexora_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nexora_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: backend
@@ -30,5 +44,18 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
+      - name: Apply PostgreSQL migrations
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/nexora_test
+        run: python -m alembic -c alembic.ini upgrade head
+      - name: Provision restricted application database role
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d nexora_test -c "CREATE ROLE nexora_app LOGIN PASSWORD 'nexora_app';"
+          psql -h localhost -U postgres -d nexora_test -c "GRANT CONNECT ON DATABASE nexora_test TO nexora_app; GRANT USAGE ON SCHEMA public TO nexora_app; GRANT SELECT ON ALL TABLES IN SCHEMA public TO nexora_app; GRANT INSERT, UPDATE, DELETE ON application_modules TO nexora_app;"
       - name: Run tests
+        env:
+          NEXORA_ADMIN_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/nexora_test
+          NEXORA_APP_DATABASE_URL: postgresql+psycopg://nexora_app:nexora_app@localhost:5432/nexora_test
         run: python -m pytest
