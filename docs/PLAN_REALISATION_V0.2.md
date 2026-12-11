@@ -931,4 +931,4 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - The rehearsal then confirms the original audit event remains present. These negative checks run as the migration/test database role, so they exercise the database trigger rather than relying only on runtime-role grants.
 - Code commit: `8258e1de9c10b6d36b2f658c1f8ce6a108fc6732`.
 - This validates trigger behavior in the isolated restored CI database only. It is not production recovery certification and does not change audit schema, application routes, permissions, production data or ecosystem repositories.
-- CI validation for this exact documentation head is pending; no pass is claimed until push and PR workflows complete.
+- Validation on final head `effbb59394cc37a22229fae579d019544a0cde78`: Backend CI passed on push run `48884241137` and PR run `48884249108`; backend tests, PostgreSQL migration/restricted-role setup, restore rehearsal and frontend type-check/build all succeeded. Security Audit passed on push run `48884241166` and PR run `48884249021` (Gitleaks, Python and JavaScript dependency audits).
