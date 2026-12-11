@@ -41,6 +41,7 @@ Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is ch
 - [x] Add immediate authorization-revocation tests for removed role grants, removed membership-role assignments, inactive memberships, inactive identities and disabled applications; an HTTP test verifies that a membership revocation denies the next request.
 - [x] Add a negative HTTP guard proving role, membership and role-permission administration endpoints are not exposed for self-service escalation.
 - [ ] Add ABAC attribute policies, positive/negative privilege-escalation scenarios for any future controlled administration workflow, and explicit token/session-revocation semantics.
+- [x] Write a fail-closed ABAC design baseline and attribute-provenance/test matrix; this is documentation only, not an implementation. See `docs/ABAC_POLICY_MODEL_V0.1.md`.
 
 Acceptance: authentication and permission primitives are implemented and unit-tested. The lot is **not complete** until an identity provider is selected and connected, PKCE is implemented, administrative provisioning is controlled, and remaining ABAC/session controls pass.
 
@@ -109,4 +110,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Vulnerable pinned Python dependencies were upgraded: FastAPI 0.167.0, Starlette 1.10.0, PyJWT 2.15.1 and pytest 9.0.3. Test tooling now uses `httpx2==2.18.1` to avoid Starlette's deprecated legacy httpx TestClient path.
 - Documentation follow-up: denial telemetry still requires a separate security channel; it is not persisted by bypassing application-scoped RLS.
 
+- ABAC design baseline added in `docs/ABAC_POLICY_MODEL_V0.1.md`; implementation, policy enforcement and tests remain explicitly pending.
 - No real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
