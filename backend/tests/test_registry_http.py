@@ -54,8 +54,6 @@ def build_client(tmp_path):
             RolePermission(role_id=reader.id, permission_id=audit_read.id),
             RolePermission(role_id=reader.id, permission_id=users_read.id),
             RolePermission(role_id=reader.id, permission_id=roles_read.id),
-            RolePermission(role_id=reader.id, permission_id=users_read.id),
-            RolePermission(role_id=reader.id, permission_id=roles_read.id),
         ])
         session.commit()
 
