@@ -165,3 +165,14 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Legacy integrations, users, roles, audit, alerts and settings remain unavailable in API mode pending dedicated contracts.
 - Implementation commits: `0120a8c2410a8923c146cea507fa9249bf7f0ab8`, `356a14a9779e29a1c98bf020ba624cc311580680`, `5938db9a9f0a8798b9f4e0acd74c0aa8e59d3783`, `b36d66d9d2878912460730e873893133d3f321f0`, `a9b36f1d19d0b3da102b791767d260d09f187908`, `b7cfc11efaecd377e6d52ddd3dffff94e65018a2`, `7e262ceed33ee095513b83d3bddda17d2eecbcb6`, `8386f0d55ac43d960a8e7ce23317332109452a15`.
 - CI validation pending for this implementation.
+
+
+## Frontend registry screens — 2026-12-11
+
+- In API mode, the Applications navigation now renders only application metadata returned by authenticated `GET /api/v1/core/registry`; it no longer opens the local demo application list.
+- The Modules navigation now renders only modules nested in those authorized registry applications, including the server-provided enabled/disabled state.
+- Both screens remain usable when the legacy full demo snapshot endpoint is unavailable. They show loading, permission-filtered empty, or API error states without substituting mock data.
+- Demo mode continues to use the existing ApplicationsSection and ModulesSection unchanged.
+- No create/update controls are exposed for the read-only registry contract. Other API-mode sections remain gated pending their own backend contracts.
+- Implementation commits: `f3a4029b99502fff83c96ca36ef8a3ba62b763c0`, `a8fcba97fc90cf9203dbea04fed4ddd3f340ab1c`.
+- Frontend CI validation is pending for this change; no build or test pass is claimed until GitHub Actions completes.
