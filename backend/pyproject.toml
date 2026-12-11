@@ -5,7 +5,8 @@ requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"\npythonpath = ["."]
+addopts = "-q"
+pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true
