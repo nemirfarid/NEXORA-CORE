@@ -2,7 +2,8 @@ from collections.abc import Callable, Generator
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\nfrom jwt import PyJWKClientConnectionError
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt import PyJWKClientConnectionError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -35,6 +36,8 @@ def get_current_principal(
         return decode_access_token(credentials.credentials, request.app.state.settings)
     except OIDCConfigurationError as exc:
         raise HTTPException(status_code=503, detail="Identity provider is not configured") from exc
+    except PyJWKClientConnectionError as exc:
+        raise HTTPException(status_code=503, detail="Identity provider is temporarily unavailable") from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
