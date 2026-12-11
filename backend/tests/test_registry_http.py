@@ -141,3 +141,46 @@ def test_registry_http_rejects_invalid_module_payload(tmp_path):
     finally:
         client.close()
         application.state.engine.dispose()
+
+
+
+def test_registry_http_rejects_unknown_create_fields_and_oversized_config(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        unknown = client.post(base, json={
+            "module_key": "unknown-field",
+            "display_name": "Unknown",
+            "application_id": "forged-id",
+        })
+        assert unknown.status_code == 422
+
+        oversized = client.post(base, json={
+            "module_key": "large-config",
+            "display_name": "Large",
+            "config_json": {"blob": "x" * 17_000},
+        })
+        assert oversized.status_code == 422
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_registry_http_rejects_empty_or_null_patch(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        created = client.post(base, json={
+            "module_key": "patch-target",
+            "display_name": "Patch target",
+        })
+        assert created.status_code == 201
+        module_id = created.json()["id"]
+
+        assert client.patch(f"{base}/{module_id}", json={}).status_code == 422
+        assert client.patch(
+            f"{base}/{module_id}", json={"display_name": None}
+        ).status_code == 422
+    finally:
+        client.close()
+        application.state.engine.dispose()
