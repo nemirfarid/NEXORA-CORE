@@ -8,20 +8,37 @@ from app.auth.oidc import AuthenticatedPrincipal
 from app.db.models import AuditEvent
 
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+MODULE_KEY_PATTERN = re.compile(r"^[a-z][a-z0-9._-]{1,99}$")
+SAFE_CODE_PATTERN = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")
+APPROVAL_REFERENCE_PATTERN = re.compile(r"^[A-Za-z0-9._:/-]{1,80}$")
 ALLOWED_ACTIONS = {"module.created", "module.updated", "module.deleted"}
 ALLOWED_METADATA_KEYS = {"module_key", "changed_fields", "reason_code", "approval_reference"}
+ALLOWED_CHANGED_FIELDS = {"module_key", "display_name", "is_enabled", "config_json"}
 
 
 def sanitize_audit_metadata(metadata: dict[str, Any] | None) -> dict[str, Any]:
-    """Allowlist metadata fields; never persist arbitrary request payloads or credentials."""
+    """Keep only typed, bounded identifiers; never stringify arbitrary objects."""
     safe: dict[str, Any] = {}
     for key, value in (metadata or {}).items():
         if key not in ALLOWED_METADATA_KEYS:
             continue
-        if key == "changed_fields" and isinstance(value, list):
-            safe[key] = [str(item)[:80] for item in value[:20]]
-        elif isinstance(value, str):
-            safe[key] = value[:160]
+        if key == "module_key":
+            if isinstance(value, str) and MODULE_KEY_PATTERN.fullmatch(value):
+                safe[key] = value
+        elif key == "changed_fields":
+            if isinstance(value, list):
+                fields = [
+                    item for item in value
+                    if isinstance(item, str) and item in ALLOWED_CHANGED_FIELDS
+                ]
+                if fields:
+                    safe[key] = list(dict.fromkeys(fields))[:20]
+        elif key == "reason_code":
+            if isinstance(value, str) and SAFE_CODE_PATTERN.fullmatch(value):
+                safe[key] = value
+        elif key == "approval_reference":
+            if isinstance(value, str) and APPROVAL_REFERENCE_PATTERN.fullmatch(value):
+                safe[key] = value
     return safe
 
 
