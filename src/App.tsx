@@ -16,7 +16,7 @@ import { ModulesSection } from './sections/ModulesSection';
 import { RolesSection } from './sections/RolesSection';
 import { SettingsSection } from './sections/SettingsSection';
 import { UsersSection } from './sections/UsersSection';
-import { kernelService } from './services/mockKernelService';
+import { kernelService } from './services/kernelService';
 import type {
   KernelSettings,
   KernelSnapshot,
@@ -29,6 +29,7 @@ export default function App() {
   const [snapshot, setSnapshot] = useState<KernelSnapshot | null>(null);
   const [activeSection, setActiveSection] = useState<SectionId>('dashboard');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [simulatedError, setSimulatedError] = useState(false);
 
   const [registerAppModalOpen, setRegisterAppModalOpen] = useState(false);
@@ -36,11 +37,21 @@ export default function App() {
 
   const loadSnapshot = useCallback(async () => {
     setLoading(true);
-    const res = await kernelService.getSnapshot();
-    if (res.ok && res.data) {
-      setSnapshot(res.data);
+    setLoadError(null);
+    try {
+      const res = await kernelService.getSnapshot();
+      if (res.ok && res.data) {
+        setSnapshot(res.data);
+      } else {
+        setSnapshot(null);
+        setLoadError(res.error?.code ?? 'SERVER_ERROR');
+      }
+    } catch {
+      setSnapshot(null);
+      setLoadError('NETWORK_ERROR');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -174,6 +185,13 @@ export default function App() {
           message={t.common.simulatedErrorBody}
           retryLabel={t.common.clearError}
           onRetry={() => setSimulatedError(false)}
+        />
+      ) : loadError ? (
+        <ErrorBanner
+          title={t.common.apiConnectionErrorTitle}
+          message={translateApiError(loadError, loadError)}
+          retryLabel={t.common.retry}
+          onRetry={() => void loadSnapshot()}
         />
       ) : loading || !snapshot ? (
         <LoadingSkeleton rows={6} />
