@@ -4,7 +4,7 @@ from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
 from app.config import Settings
 from app.db.base import Base
-from app.db.models import Application, Identity, Membership
+from app.db.models import (\n    Application, ApplicationModule, Identity, Membership, MembershipRole,\n    Permission, Role, RolePermission,\n)
 from app.db.session import get_db_session
 from app.main import create_app
 
@@ -105,6 +105,41 @@ def test_context_requires_authentication(tmp_path):
         application.dependency_overrides.pop(get_current_principal)
         response = client.get("/api/v1/core/context")
         assert response.status_code == 401
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+
+def test_context_exposes_module_count_only_with_registry_read_permission(tmp_path):
+    client, application = build_context_client(tmp_path)
+    try:
+        with application.state.session_factory() as session:
+            identity = Identity(issuer=PRINCIPAL.issuer, subject=PRINCIPAL.subject)
+            app = Application(slug="beautizy", name="BEAUTIZY")
+            session.add_all([identity, app])
+            session.flush()
+            membership = Membership(identity_id=identity.id, application_id=app.id)
+            role = Role(code="beautizy_registry_reader")
+            permission = Permission(code="registry:read")
+            session.add_all([membership, role, permission])
+            session.flush()
+            session.add_all([
+                MembershipRole(membership_id=membership.id, role_id=role.id),
+                RolePermission(role_id=role.id, permission_id=permission.id),
+                ApplicationModule(application_id=app.id, module_key="catalogue", display_name="Catalogue"),
+                ApplicationModule(application_id=app.id, module_key="booking", display_name="Booking"),
+            ])
+            session.commit()
+
+        response = client.get("/api/v1/core/context")
+        assert response.status_code == 200
+        assert response.json()["applications"] == [{
+            "slug": "beautizy",
+            "name": "BEAUTIZY",
+            "membership_active": True,
+            "module_count": 2,
+        }]
     finally:
         client.close()
         application.state.engine.dispose()
