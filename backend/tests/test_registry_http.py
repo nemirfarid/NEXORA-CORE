@@ -39,7 +39,9 @@ def build_client(tmp_path):
         manage = Permission(code="registry:manage")
         read = Permission(code="registry:read")
         audit_read = Permission(code="audit:read")
-        session.add_all([identity, beautizy, medizy, manager, reader, manage, read, audit_read])
+        users_read = Permission(code="users:read")
+        roles_read = Permission(code="roles:read")
+        session.add_all([identity, beautizy, medizy, manager, reader, manage, read, audit_read, users_read, roles_read])
         session.flush()
         membership = Membership(identity_id=identity.id, application_id=beautizy.id)
         session.add(membership)
@@ -50,6 +52,8 @@ def build_client(tmp_path):
             RolePermission(role_id=manager.id, permission_id=manage.id),
             RolePermission(role_id=reader.id, permission_id=read.id),
             RolePermission(role_id=reader.id, permission_id=audit_read.id),
+            RolePermission(role_id=reader.id, permission_id=users_read.id),
+            RolePermission(role_id=reader.id, permission_id=roles_read.id),
             RolePermission(role_id=reader.id, permission_id=users_read.id),
             RolePermission(role_id=reader.id, permission_id=roles_read.id),
         ])
