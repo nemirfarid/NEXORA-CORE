@@ -923,3 +923,12 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Après restauration dans une base temporaire, le script accorde uniquement USAGE sur le schéma public et SELECT sur les deux tables de test, passe localement au rôle runtime, puis vérifie : zéro ligne sans contexte applicatif, une ligne avec l'identifiant applicatif restauré, et zéro ligne avec un autre identifiant.
 - Le test s'exécute dans une transaction annulée (`ROLLBACK`) et la base cible est supprimée par le nettoyage du rehearsal. Aucun rôle, grant, schéma ou donnée persistant hors des bases temporaires du CI n'est modifié.
 - ) ; la validation CI du HEAD corrigé est en attente.
+
+
+## PostgreSQL restore rehearsal — append-only behavior (2026-12-11)
+
+- Extended `backend/scripts/postgres_restore_rehearsal.sh` beyond checking that the restored audit triggers exist: it now attempts an UPDATE and a DELETE against the restored probe event and requires both statements to fail.
+- The rehearsal then confirms the original audit event remains present. These negative checks run as the migration/test database role, so they exercise the database trigger rather than relying only on runtime-role grants.
+- Code commit: `8258e1de9c10b6d36b2f658c1f8ce6a108fc6732`.
+- This validates trigger behavior in the isolated restored CI database only. It is not production recovery certification and does not change audit schema, application routes, permissions, production data or ecosystem repositories.
+- CI validation for this exact documentation head is pending; no pass is claimed until push and PR workflows complete.
