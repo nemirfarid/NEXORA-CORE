@@ -2,6 +2,7 @@ import type {
   ApiErrorCode,
   ApiResult,
   CoreContext,
+  CoreRegistry,
   CreateApplicationInput,
   CreateDemoUserInput,
   CreateIntegrationInput,
@@ -127,6 +128,10 @@ export class HttpKernelService implements IKernelApiContract {
 
   getCoreContext(): Promise<ApiResult<CoreContext>> {
     return this.request('/api/v1/core/context');
+  }
+
+  getCoreRegistry(): Promise<ApiResult<CoreRegistry>> {
+    return this.request('/api/v1/core/registry');
   }
 
   getSnapshot(): Promise<ApiResult<KernelSnapshot>> {
