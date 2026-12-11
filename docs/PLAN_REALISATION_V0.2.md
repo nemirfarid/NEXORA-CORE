@@ -214,3 +214,14 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 ### Validation follow-up — CORE audit frontend
 
 The first frontend CI attempts on intermediate commits identified a malformed import line introduced during the API-screen wiring. That syntax defect was corrected; the final implementation commit is `5fbb935172efab64c55309042bc113fd92ff29ee`. On that commit, Backend CI passed on push run `48876221368` and PR run `48876231122`; both backend test jobs, PostgreSQL migration/restricted-role setup and backup/restore rehearsal passed. Frontend TypeScript and Vite build passed in both runs. Security Audit passed on push run `48876221323` and PR run `48876231189` (Gitleaks, Python dependency audit and JavaScript dependency audit). This evidence applies to the audit frontend integration at the implementation commit; subsequent documentation-only commits still require their own CI checks.
+
+
+## CORE users and roles — read-only integration (2026-12-11)
+
+- Added `GET /api/v1/core/users?application_slug=...`, requiring an explicit app-scoped `users:read` permission. It returns identity subject, identity/membership active flags, and assigned role codes for memberships in that application only. It deliberately omits issuer, email, display names, credentials and business data.
+- Added `GET /api/v1/core/roles?application_slug=...`, requiring an explicit app-scoped `roles:read` permission. It returns only roles assigned to active memberships of active identities in the selected application, with persisted permission codes.
+- Neither endpoint provisions identities, memberships, roles, permission catalogue entries, grants or assignments. No write endpoints were added. The test fixture explicitly grants users:read and roles:read to its reader role solely to validate the read routes; this is not a production grant.
+- Added frontend DTO contracts and HTTP adapters, plus API-only Users and Roles screens. Both require explicit application selection from the authenticated registry and render only backend responses. Permission-denied, loading and empty states are localized in French, English and Arabic.
+- The pre-existing fictitious user directory and illustrative role matrix remain unchanged and are shown only in demo mode. API mode no longer attempts to load or display the demo snapshot for Users or Roles.
+- Added `docs/API_CORE_USERS_ROLES_V1.md` with the route, DTO, authorization and provisioning boundaries.
+- Backend and frontend validation for this lot is pending the CI runs on the final PR head. No production OIDC provider, administrative approval process, grants, deployment or ecosystem application repository has been configured or changed.
