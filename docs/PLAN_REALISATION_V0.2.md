@@ -1003,3 +1003,15 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - PR #1 est ouverte, en brouillon et non fusionnée ; son HEAD est `9ec272f49c257b48939e1948ab826260eed24d25`. La base `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
 - GOV-01 à GOV-08 restent **NON DÉCIDÉES**. Ce checkpoint CI ne lève aucune gate de gouvernance, n'autorise aucune migration ni route d'écriture et ne constitue pas une autorisation de déploiement.
 - Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été touché ; aucun déploiement n'a eu lieu.
+
+
+## Checkpoint gouvernance acceptée et alignement des risques — 2026-12-12
+
+- Le responsable initial du projet a accepté les huit principes de conception GOV-01 à GOV-08. Cet accord est consigné dans `docs/GOVERNANCE_DECISION_REGISTER_V0.1.md` au commit `68a80ee1bc637ce31eb09d0739a80eb1675c6ab6`.
+- Cette validation porte sur les principes, pas sur les paramètres opérationnels encore à établir : fournisseur OIDC/issuer, inventaire et matrice des rôles par application, mapping de chaque rôle au niveau de risque, personnes habilitées à approuver, seconde personne de confiance, modalités de quorum et durées de conservation.
+- Le principe de permissions isolées par application et le standard OIDC sont acceptés ; aucun fournisseur n'est encore configuré et aucune permission/grant n'est créé.
+- Le document `docs/ROLE_CATALOG_GOVERNANCE_V0.1.md` a été aligné sur les trois niveaux acceptés : faible, élevé et critique. Les quatre anciennes classes R0–R3 ne constituent plus la matrice proposée. Aucun rôle réel n'est classé faute d'inventaire de production autorisé.
+- Le commit d'alignement documentaire `48f9aa8858c5fd2a8c4a6c1731e11c98a3484faa` a terminé avec succès ses quatre workflows : Backend CI push `48900424483`, Security Audit push `48900424457`, Backend CI pull request `48900432628`, Security Audit pull request `48900432617`. Tous les jobs sont terminés avec la conclusion `success`, y compris tests backend, répétition PostgreSQL migration/sauvegarde/restauration, contrôles frontend, Gitleaks et audits des dépendances.
+- PR #1 reste ouverte, en brouillon et non fusionnée ; son HEAD vérifié est `48f9aa8858c5fd2a8c4a6c1731e11c98a3484faa`. La base `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
+- Les validations acceptées ne lèvent pas les gates nécessitant les éléments opérationnels listés ci-dessus. Aucune migration, route d'écriture, attribution de rôle, configuration IdP, donnée de production ou déploiement n'est autorisé par ce checkpoint.
+- Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été touché.
