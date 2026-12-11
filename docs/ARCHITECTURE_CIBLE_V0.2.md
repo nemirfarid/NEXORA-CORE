@@ -64,28 +64,33 @@ Versions must be pinned and verified against the actual available runtime before
 
 ## 5. API boundaries
 
-Initial control-plane routes (protected unless explicitly marked health):
+### Implemented HTTP surface (engineering baseline, not production certification)
 
-- `GET /health/live` — process liveness only; no sensitive information.
-- `GET /health/ready` — readiness check without leaking connection strings.
-- `GET /api/v1/me` — authenticated identity and authorized app scopes.
-- `GET /api/v1/core/applications` — authorized application descriptors.
-- `POST /api/v1/core/applications` — privileged registration.
-- `GET /api/v1/core/applications/{app_id}/modules` — scoped module descriptors.
-- `POST /api/v1/core/applications/{app_id}/modules` — privileged scoped registration.
-- `GET /api/v1/core/applications/{app_id}/integrations` — scoped contract metadata.
-- `POST /api/v1/core/applications/{app_id}/integrations` — privileged contract registration.
-- `GET /api/v1/core/audit-events` — governance audit query with strict permission and filtering.
-- `GET /api/v1/core/settings`, `PATCH /api/v1/core/settings` — privileged settings.
+- `GET /health/live` and `GET /health/ready` — process liveness and database readiness.
+- `GET /api/v1/health` — versioned service health.
+- `GET /api/v1/me` — authenticated issuer + subject.
+- `GET /api/v1/core/context` — authenticated, read-only identity and active application-membership context.
+- `GET|POST /api/v1/applications/{application_slug}/modules` — scoped module metadata list/create.
+- `GET|PATCH|DELETE /api/v1/applications/{application_slug}/modules/{module_id}` — scoped module metadata read/update/delete.
 
-The route list is a contract proposal. It is not evidence that routes exist.
+Registry operations require a verified OIDC Bearer token and app-scoped permissions. The server resolves the application ID from the slug; callers cannot supply an authoritative application ID. The exact contract is documented in `docs/API_REGISTRY_V0.3.md`.
+
+### Future proposals (not implemented)
+
+- Application descriptor registration and management.
+- Integration contract registry.
+- Governance audit query endpoints.
+- Privileged CORE settings endpoints.
+
+The former `/api/v1/core/applications/{app_id}/...` route sketches are proposals only; they are not aliases for the implemented registry paths. Role/membership administration and high-impact operations are deliberately not exposed.
 
 ## 6. Identity and authorization
 
-- OIDC authorization-code flow with PKCE for browser sessions once a provider is selected.
+- Server-side RS256 OIDC token verification and a provider-neutral Principal are implemented; no identity provider is selected or connected.
+- Browser authorization-code + PKCE remains pending until a provider is selected.
 - No default ADMIN account and no hard-coded password.
-- No client-side role writes.
-- RBAC defines capabilities; app-scoped ABAC constrains each capability to authorized application IDs.
+- No client-side role writes or role/membership administration endpoint is exposed.
+- Deny-by-default, application-scoped RBAC is implemented. ABAC attribute policies remain pending.
 - Privileged actions require explicit scopes and server-side policy evaluation.
 - Session/token lifetime, revocation, MFA and recovery policy must be documented before production.
 - Human approval is required for ownership transfer, permission elevation, bulk export/deletion, security-policy changes and production changes.
@@ -114,7 +119,7 @@ No customer, patient, student, appointment, clinical, educational or other busin
 - audit logging with secret and personal-data redaction;
 - no credentials in logs, API responses or source control;
 - TLS at every non-local network boundary;
-- dependency pinning and vulnerability scanning;
+- pinned backend requirements and automated Python/JavaScript vulnerability scans; frontend lockfile/reproducible npm installation remains pending;
 - backup encryption and restore drills;
 - separate development, staging and production configurations.
 
