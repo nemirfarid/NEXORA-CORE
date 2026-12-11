@@ -19,6 +19,25 @@ from app.repositories.application_modules import (
 
 router = APIRouter(prefix="/applications/{application_slug}/modules", tags=["application registry"])
 
+_FORBIDDEN_CONFIG_KEY_PARTS = (
+    "secret", "password", "credential", "token", "api_key", "apikey",
+    "private_key", "authorization", "cookie", "client_secret",
+)
+
+
+def _validate_safe_config(value: Any, depth: int = 0) -> None:
+    if depth > 6:
+        raise ValueError("config_json nesting exceeds six levels")
+    if isinstance(value, dict):
+        for key, child in value.items():
+            normalized = str(key).lower().replace("-", "_")
+            if any(part in normalized for part in _FORBIDDEN_CONFIG_KEY_PARTS):
+                raise ValueError("config_json must not contain credential-like keys")
+            _validate_safe_config(child, depth + 1)
+    elif isinstance(value, list):
+        for child in value:
+            _validate_safe_config(child, depth + 1)
+
 
 class ModuleCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -28,6 +47,7 @@ class ModuleCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_config_size(self):
+        _validate_safe_config(self.config_json)
         if len(json.dumps(self.config_json, ensure_ascii=False).encode("utf-8")) > 16_384:
             raise ValueError("config_json exceeds 16 KiB")
         return self
@@ -43,8 +63,10 @@ class ModuleUpdate(BaseModel):
     def validate_patch(self):
         if not self.model_fields_set:
             raise ValueError("At least one field must be provided")
-        if self.config_json is not None and len(json.dumps(self.config_json, ensure_ascii=False).encode("utf-8")) > 16_384:
-            raise ValueError("config_json exceeds 16 KiB")
+        if self.config_json is not None:
+            _validate_safe_config(self.config_json)
+            if len(json.dumps(self.config_json, ensure_ascii=False).encode("utf-8")) > 16_384:
+                raise ValueError("config_json exceeds 16 KiB")
         return self
 
 
