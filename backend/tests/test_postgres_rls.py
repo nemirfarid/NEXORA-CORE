@@ -40,7 +40,8 @@ def test_postgresql_row_level_security_enforces_application_scope():
             identity = Identity(issuer=principal.issuer, subject=principal.subject)
             role = Role(code="rls_registry_reader")
             permission = Permission(code="registry:read")
-            admin.add_all([app_a, app_b, identity, role, permission])
+            manage_permission = Permission(code="registry:manage")
+            admin.add_all([app_a, app_b, identity, role, permission, manage_permission])
             admin.flush()
             membership = Membership(identity_id=identity.id, application_id=app_a.id)
             admin.add(membership)
@@ -48,6 +49,7 @@ def test_postgresql_row_level_security_enforces_application_scope():
             admin.add_all([
                 MembershipRole(membership_id=membership.id, role_id=role.id),
                 RolePermission(role_id=role.id, permission_id=permission.id),
+                RolePermission(role_id=role.id, permission_id=manage_permission.id),
                 ApplicationModule(application_id=app_a.id, module_key="alpha", display_name="Alpha"),
                 ApplicationModule(application_id=app_b.id, module_key="beta", display_name="Beta"),
             ])
