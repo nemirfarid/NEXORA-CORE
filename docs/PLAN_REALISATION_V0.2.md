@@ -188,3 +188,13 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Applications and Modules remain the only sections rendering server data, sourced from the permission-filtered CORE registry DTO. Demo mode is unchanged.
 - Code commit: `afd750649d28ef62f3239456e7c421e838262829`; documentation commit: `dd650a6c872d631daba068f294e1023ceaac5951`.
 - Backend CI push run `48873292863` and Security Audit push run `48873292847` were still running at documentation time. No result is claimed until they finish.
+
+
+## CORE audit read API v1 — 2026-12-11
+
+- Added authenticated read-only `GET /api/v1/core/audit-events`, requiring explicit `audit:read` permission for the requested application.
+- Query scope is derived from the application slug after authorization; PostgreSQL transaction-local RLS scope is set before reading.
+- Result limit is bounded (1–100), events are ordered newest-first, and response omits actor issuer and unrelated application data.
+- Added HTTP tests for authenticated access, permission denial across applications, bounded limit, and response minimization.
+- Implementation commits: `c8d11dde910c45d9729ae88efd75ab84bf9d2537`, `c506ae126b91f41f8b8b806d42b7e0c2656d6b42`.
+- CI validation pending; no test/build pass is claimed until workflows complete.
