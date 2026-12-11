@@ -76,6 +76,7 @@ assert_query "SELECT count(*) FROM pg_trigger WHERE tgrelid='audit_events'::regc
 # Verify the restored policies enforce isolation under the restricted runtime role,
 # not merely that their catalog definitions survived the dump/restore.
 psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
+GRANT USAGE ON SCHEMA public TO nexora_app;
 GRANT SELECT ON application_modules, audit_events TO nexora_app;
 BEGIN;
 SET LOCAL ROLE nexora_app;
