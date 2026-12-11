@@ -165,7 +165,17 @@ export interface TranslationDictionary {
     resource: string;
     severity: string;
     summary: string;
-    allSeverities: string;\n    apiSubtitle: string;\n    selectApplication: string;\n    selectApplicationPlaceholder: string;\n    chooseApplication: string;\n    noApplications: string;\n    noEvents: string;\n    loading: string;\n    accessDenied: string;\n    outcome: string;\n    requestId: string;
+    allSeverities: string;
+    apiSubtitle: string;
+    selectApplication: string;
+    selectApplicationPlaceholder: string;
+    chooseApplication: string;
+    noApplications: string;
+    noEvents: string;
+    loading: string;
+    accessDenied: string;
+    outcome: string;
+    requestId: string;
   };
   settings: {
     title: string;
