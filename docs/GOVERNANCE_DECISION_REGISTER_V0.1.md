@@ -16,14 +16,14 @@ Les fixtures, exemples JSON et noms de rôles des tests ne sont jamais des preuv
 
 | ID | Décision | Options à arbitrer | État actuel | Preuve requise pour lever le blocage |
 |---|---|---|---|---|
-| GOV-01 | Fournisseur d'identité | IdP OIDC retenu, tenant/issuer autorisé, méthode de cycle de vie | NON DÉCIDÉ | Choix formel, issuer(s) approuvés, processus de vérification/récupération et responsable |
-| GOV-02 | Éligibilité des rôles par application | Association explicite application-rôle ou allowlist versionnée | NON DÉCIDÉ | Inventaire autorisé et matrice validée séparément pour BEAUTIZY, MEDIZY et ILMIZY |
-| GOV-03 | Portée des permissions | Catalogue global partagé ou permissions explicitement scellées par application | NON DÉCIDÉ | Décision d'architecture, analyse des permissions effectives et tests d'isolation |
-| GOV-04 | Classification des rôles | Classes de risque et capacités correspondant à chaque rôle réel | NON DÉCIDÉ | Classification approuvée après revue des permissions et des données accessibles |
-| GOV-05 | Approbateurs | Groupe ou identité habilitée, périmètre d'application, octroi indépendant | NON DÉCIDÉ | Politique d'habilitation et preuve de séparation d'avec le demandeur |
-| GOV-06 | Provisionnement et séparation des tâches | Même acteur ou exécuteur distinct selon le risque ; quorum pour privilèges élevés | NON DÉCIDÉ | Matrice demandeur/approbateur/exécuteur et procédure de quorum approuvées |
-| GOV-07 | Récupération et dernier approbateur | Procédure de secours indépendante, contrôles et journalisation | NON DÉCIDÉ | Runbook approuvé et démonstration qu'aucun acteur ne peut s'auto-élever |
-| GOV-08 | Durée et conservation | Expiration des demandes, renouvellement, rétention et obligations de suppression/anonymisation | NON DÉCIDÉ | Politique opérationnelle et juridique documentée |
+| GOV-01 | Fournisseur d'identité | Standard OIDC retenu ; fournisseur, tenant/issuer et cycle de vie restent à choisir | PRINCIPE VALIDÉ — FOURNISSEUR À DÉCIDER | Choix du fournisseur, issuer(s) approuvés, processus de vérification/récupération et responsable |
+| GOV-02 | Éligibilité des rôles par application | Matrice/allowlist distincte pour chaque application | PRINCIPE VALIDÉ — MATRICES À ÉTABLIR | Inventaire autorisé et matrice validée séparément pour BEAUTIZY, MEDIZY et ILMIZY |
+| GOV-03 | Portée des permissions | Socle technique partagé ; permissions isolées par application | PRINCIPE VALIDÉ | Analyse des permissions effectives et tests d'isolation avant toute mise en œuvre |
+| GOV-04 | Classification des rôles | Trois niveaux de risque : faible, élevé et critique | PRINCIPE VALIDÉ — MAPPAGE À ÉTABLIR | Classification de chaque rôle réel après revue des permissions et des données accessibles |
+| GOV-05 | Approbateurs | Responsable initial du projet identifié comme responsable de gouvernance ; validation indépendante requise pour les privilèges sensibles | PRINCIPE VALIDÉ — HABILITATIONS À DÉSIGNER | Désignation des approbateurs habilités, périmètre d'application et preuve de séparation d'avec le demandeur |
+| GOV-06 | Provisionnement et séparation des tâches | Séparer demande, approbation et exécution ; aucune auto-attribution de privilèges | PRINCIPE VALIDÉ — MODALITÉS À DÉFINIR | Matrice demandeur/approbateur/exécuteur et procédure de quorum pour privilèges élevés |
+| GOV-07 | Récupération et dernier approbateur | Récupération sécurisée avec une seconde personne de confiance | PRINCIPE VALIDÉ — PERSONNE ET PROCÉDURE À DÉSIGNER | Identité autorisée, runbook approuvé et démonstration qu'aucun acteur ne peut s'auto-élever |
+| GOV-08 | Durée et conservation | Expiration, révision périodique et conservation conforme aux obligations légales | PRINCIPE VALIDÉ — DURÉES À FIXER | Politique opérationnelle et juridique documentée, durées et règles de suppression/anonymisation |
 
 ## 3. Faits techniques déjà établis
 
@@ -57,8 +57,20 @@ Les fixtures, exemples JSON et noms de rôles des tests ne sont jamais des preuv
 
 **GO** uniquement après preuve documentaire des décisions applicables, revue de sécurité, inventaire approuvé et validation de la stratégie de migration. Les succès CI du dépôt ne lèvent pas les décisions métier ou d'exploitation.
 
-## 6. Décision de ce lot
+## 6. Décision de ce lot — acceptation des principes
 
-Ce registre est documentaire uniquement. Tous les éléments GOV-01 à GOV-08 restent non décidés faute de décision autorisée ou d'inventaire réel fourni. Aucun choix d'IdP, rôle, permission, approbateur, quorum, rétention ou configuration n'est inventé.
+Le 12 décembre 2026, le responsable initial du projet a accepté les huit recommandations de conception présentées pour NEXORA. Cette acceptation est consignée comme validation des principes d'architecture et de gouvernance, et non comme autorisation d'inventer ou d'activer des paramètres opérationnels absents.
+
+Principes acceptés :
+- OIDC comme standard d'identité ; le fournisseur, le tenant et les issuer(s) restent à sélectionner et vérifier.
+- Matrice d'éligibilité distincte pour BEAUTIZY, MEDIZY et ILMIZY ; les rôles réels restent à inventorier et valider.
+- Socle technique partagé avec permissions isolées par application.
+- Trois niveaux de risque (faible, élevé, critique) ; l'affectation des rôles réels à ces niveaux reste à effectuer.
+- Le responsable initial du projet assure la responsabilité de gouvernance ; les privilèges sensibles exigent une validation indépendante. Les personnes/groupes habilités et leurs périmètres restent à désigner.
+- Séparation entre demande, approbation et exécution ; aucune auto-attribution de privilèges. Les modalités et quorums éventuels restent à définir.
+- Récupération sécurisée impliquant une seconde personne de confiance ; cette personne et le runbook restent à désigner et approuver.
+- Expiration, révision périodique et conservation conforme aux obligations légales ; les durées et règles précises restent à documenter.
+
+En conséquence, GOV-01 à GOV-08 ne sont plus des principes sans orientation : les orientations ci-dessus sont acceptées. Les éléments indiqués « à décider », « à désigner », « à établir » ou « à fixer » demeurent des prérequis non résolus. Cette acceptation ne vaut ni sélection d'un fournisseur, ni inventaire de production, ni attribution de rôle/grant, ni désignation d'approbateur ou de personne de secours, ni validation juridique des durées.
 
 Aucun modèle ORM, migration, endpoint, permission, identité, membership, rôle, grant, secret, donnée de production ou dépôt applicatif n'est modifié. La PR demeure un brouillon non fusionné et aucun déploiement n'est autorisé.
