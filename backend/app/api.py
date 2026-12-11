@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -38,7 +39,7 @@ class ModuleRead(BaseModel):
     display_name: str
     is_enabled: bool
     config_json: dict[str, Any]
-    created_at: Any
+    created_at: datetime
 
 
 def _repository_error(exc: Exception) -> HTTPException:
