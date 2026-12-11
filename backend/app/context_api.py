@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.auth.authorization import has_permission
@@ -54,6 +54,13 @@ def read_core_context(
     for application_id, slug, name in memberships:
         module_count = None
         if has_permission(session, principal, slug, "registry:read"):
+            # RLS requires an explicit transaction-local scope even for a
+            # permission-authorized aggregate read. SET LOCAL resets on commit.
+            if session.get_bind().dialect.name == "postgresql":
+                session.execute(
+                    text("SELECT set_config('app.current_application_id', :application_id, true)"),
+                    {"application_id": application_id},
+                )
             module_count = session.scalar(
                 select(func.count(ApplicationModule.id)).where(
                     ApplicationModule.application_id == application_id
