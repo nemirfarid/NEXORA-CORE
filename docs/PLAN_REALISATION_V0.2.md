@@ -275,3 +275,11 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Le test utilise exclusivement une base temporaire pytest ; aucune base de production ou de développement partagée n'est ouverte. Il n'effectue aucun downgrade sur des données pré-remplies.
 - Commit de test : `673fbd309fd693814380c2e19bd5d9d9651d1c52`. La validation CI de ce nouveau commit est en attente de résultat ; ne pas considérer le test comme passé avant les workflows correspondants.
 - Le test PostgreSQL équivalent n'est pas ajouté dans ce lot : la suite existante utilise un rôle runtime restreint et un environnement PostgreSQL CI, mais l'étendre correctement à un scénario de migration historique demande un harness dédié et une validation des privilèges de migration. Aucun test PostgreSQL factice ou silencieusement ignoré n'est ajouté.
+
+
+## Vérification des attributs du rôle PostgreSQL runtime — 2026-12-11
+
+- Ajout d'un test d'intégration PostgreSQL qui identifie le rôle réellement utilisé par `NEXORA_APP_DATABASE_URL`, puis vérifie dans `pg_roles` qu'il n'est ni superuser, ni `BYPASSRLS`, ni autorisé à créer des rôles ou des bases.
+- Le test vérifie également que le rôle runtime n'est propriétaire ni de `application_modules` ni de `audit_events`, afin que les assertions RLS s'exécutent bien sous un rôle non-owner.
+- Le test s'appuie sur les deux connexions PostgreSQL déjà configurées par le workflow CI (admin et runtime) et n'altère aucune donnée ni aucun privilège.
+- Commit test : `5c96401536483296f8b7cfa1911a3d25f3e6479d`. Validation CI en attente pour ce nouveau HEAD.
