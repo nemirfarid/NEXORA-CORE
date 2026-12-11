@@ -1,42 +1,60 @@
-# NEXORA CORE API — Lot 1
+# NEXORA CORE API — Lots 1 & 2
 
-This is the first executable backend foundation. It does not yet implement authentication, persistence, RBAC/ABAC, application data access, or production deployment.
+The backend foundation includes a versioned FastAPI service and a SQLAlchemy persistence layer with Alembic migrations.
 
 ## Requirements
 
 - Python 3.11 or newer
 - A virtual environment
 
-## Local setup
+## Local setup (Windows)
 
-From this directory:
+From the `backend` directory:
 
-```bash
-python -m venv .venv
-# Windows:
+```powershell
+py -3.12 -m venv .venv
 .venv\\Scripts\\activate
-# macOS/Linux:
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install pytest httpx
-cp .env.example .env
+python -m pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+```
+
+Apply the database migration and start the API:
+
+```powershell
+python -m alembic -c alembic.ini upgrade head
 python -m app
+```
+
+Run tests:
+
+```powershell
+python -m pytest
 ```
 
 API: http://127.0.0.1:8000  
 Liveness: http://127.0.0.1:8000/health/live  
-Readiness: http://127.0.0.1:8000/health/ready  
+Readiness (includes a real database connection check): http://127.0.0.1:8000/health/ready  
 Versioned health: http://127.0.0.1:8000/api/v1/health
 
-Run tests with `pytest`.
+## Database policy
+
+- Local development defaults to SQLite at `./nexora_core.db`.
+- Production configuration requires a PostgreSQL URL using the `postgresql+psycopg://` driver.
+- Supply production connection details through the `DATABASE_URL` environment variable or a managed secret store. Never commit real credentials.
+- Schema changes are versioned under `alembic/versions`; apply them explicitly with `python -m alembic -c alembic.ini upgrade head`.
+- The API does not create or modify schema automatically at startup.
+- SQLite foreign-key enforcement is enabled for each connection.
+- The initial `core_settings` table stores non-secret platform settings only. Passwords, API keys, tokens and application business data do not belong here.
 
 ## Security baseline
 
 - CORS is an explicit allowlist; wildcard origins are rejected.
-- Production requires HTTPS origins and rejects localhost origins.
+- Production requires HTTPS CORS origins and PostgreSQL.
 - Request IDs are validated or replaced by server-generated UUIDs.
 - Responses include baseline security and no-store headers.
 - Production API documentation endpoints are disabled.
-- No credentials, tokens, or production secrets are included.
+- Database readiness returns HTTP 503 when the configured database cannot be reached.
 
-Readiness currently validates configuration only. Database and identity checks must be added when those components are implemented; this endpoint must not be interpreted as proof that a production stack is ready.
+## Scope not yet implemented
+
+Authentication, RBAC/ABAC, application data isolation, append-only audit storage, production backups, deployment and secret-manager integration are future lots. A successful database readiness check does not certify the production environment.
