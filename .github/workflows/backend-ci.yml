@@ -71,6 +71,18 @@ jobs:
           node-version: "22"
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
+      - name: Verify lockfile reproducibility
+        run: |
+          test -s package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls --depth=0
+      - name: Publish generated npm lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-core-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Type-check frontend
         run: npm run lint
       - name: Build frontend
