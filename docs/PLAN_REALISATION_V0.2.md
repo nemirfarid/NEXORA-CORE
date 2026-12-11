@@ -244,3 +244,10 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Added `docs/ACCESS_REQUEST_SCHEMA_DESIGN_V0.1.md` with a proposed access-request table, dedicated append-only workflow event log, FK/retention constraints, transaction/RLS requirements, responsibility matrix and mandatory abuse/concurrency tests.
 - Identified a concrete schema blocker: roles are globally unique and are not currently scoped or declared eligible per application. Role-to-application eligibility, role risk classification, IdP identity resolution and independent approver policy must be decided before migration.
 - Design only: no migration, runtime code, route, permission, identity, membership or role grant was added.
+
+
+## Role catalogue and application eligibility review — 2026-12-11
+- Inspected ORM, initial authorization migration and authorization/API test fixtures.
+- Added `docs/ROLE_CATALOG_GOVERNANCE_V0.1.md`: the repository has no production role seed/catalogue; role codes observed in tests are fixtures only. The current Role model is global and has no application eligibility or risk metadata.
+- Recommended (not implemented) an explicit `application_roles` eligibility relation and risk-based approval classes. The BEAUTIZY/MEDIZY/ILMIZY production role matrix remains undefined because no authorized production database inventory is available.
+- No runtime code, migration, permission, role, identity or grant was changed.
