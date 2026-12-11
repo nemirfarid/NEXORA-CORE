@@ -141,6 +141,18 @@ export interface TranslationDictionary {
     note: string;
     formTitle: string;
     handleHint: string;
+    apiSubtitle: string;
+    selectApplication: string;
+    selectApplicationPlaceholder: string;
+    chooseApplication: string;
+    noApplications: string;
+    noUsers: string;
+    loading: string;
+    accessDenied: string;
+    subject: string;
+    identityStatus: string;
+    membershipStatus: string;
+    assignedRoles: string;
   };
   roles: {
     title: string;
@@ -155,6 +167,17 @@ export interface TranslationDictionary {
     crossAppCol: string;
     allowed: string;
     denied: string;
+    apiSubtitle: string;
+    selectApplication: string;
+    selectApplicationPlaceholder: string;
+    chooseApplication: string;
+    noApplications: string;
+    noRoles: string;
+    loading: string;
+    accessDenied: string;
+    systemRole: string;
+    customRole: string;
+    permissionsList: string;
   };
   audit: {
     title: string;
@@ -351,7 +374,19 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subtitle:
         'Annuaire fictif de démonstration cloisonné par application. Aucun compte administrateur réel.',
       addBtn: 'Ajouter un profil démo',
-      warningBanner:
+      apiSubtitle: 'Identités et appartenances réelles retournées par CORE. Aucune création ni modification de compte.',
+      selectApplication: 'Application autorisée',
+      selectApplicationPlaceholder: 'Sélectionner une application',
+      chooseApplication: 'Sélectionnez une application pour consulter ses appartenances.',
+      noApplications: 'Aucune application autorisée disponible.',
+      noUsers: 'Aucune identité rattachée à cette application.',
+      loading: 'Chargement des identités…',
+      accessDenied: 'Accès refusé : la permission users:read est requise.',
+      subject: 'Sujet OIDC',
+      identityStatus: 'État de l’identité',
+      membershipStatus: 'État de l’appartenance',
+      assignedRoles: 'Rôles attribués',
+            warningBanner:
         'Données fictives uniquement : aucun mot de passe, aucun email réel et aucune session authentifiée.',
       displayName: 'Nom affiché',
       handle: 'Identifiant fictif',
@@ -364,7 +399,18 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       title: 'Rôles et permissions',
       subtitle:
         'Maquette visuelle de gouvernance RBAC confirmant le verrouillage des accès inter-applications.',
-      mockupNotice:
+      apiSubtitle: 'Rôles réellement attribués et permissions enregistrées pour une application. Consultation seule.',
+      selectApplication: 'Application autorisée',
+      selectApplicationPlaceholder: 'Sélectionner une application',
+      chooseApplication: 'Sélectionnez une application pour consulter ses rôles.',
+      noApplications: 'Aucune application autorisée disponible.',
+      noRoles: 'Aucun rôle attribué à un membre actif de cette application.',
+      loading: 'Chargement des rôles et permissions…',
+      accessDenied: 'Accès refusé : la permission roles:read est requise.',
+      systemRole: 'Rôle système',
+      customRole: 'Rôle personnalisé',
+      permissionsList: 'Permissions effectives du rôle',
+            mockupNotice:
         'Maquette uniquement — matrice illustrative sans moteur d’authentification actif.',
       scopeLabel: 'Portée',
       isolationRuleLabel: 'Règle de cloisonnement',
@@ -606,7 +652,19 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subtitle:
         'Fictitious demonstration directory scoped per application. Zero real administrator accounts.',
       addBtn: 'Add demo profile',
-      warningBanner:
+      apiSubtitle: 'Real identities and memberships returned by CORE. No account creation or changes.',
+      selectApplication: 'Authorized application',
+      selectApplicationPlaceholder: 'Select an application',
+      chooseApplication: 'Select an application to inspect its memberships.',
+      noApplications: 'No authorized applications are available.',
+      noUsers: 'No identities are attached to this application.',
+      loading: 'Loading identities…',
+      accessDenied: 'Access denied: users:read permission is required.',
+      subject: 'OIDC subject',
+      identityStatus: 'Identity status',
+      membershipStatus: 'Membership status',
+      assignedRoles: 'Assigned roles',
+            warningBanner:
         'Fictitious data only: no passwords, no real email addresses, and no live authenticated sessions.',
       displayName: 'Display Name',
       handle: 'Mock Handle',
@@ -619,7 +677,18 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       title: 'Roles & Permissions',
       subtitle:
         'Visual RBAC governance mockup confirming strict cross-application access lockdown.',
-      mockupNotice:
+      apiSubtitle: 'Roles actually assigned and permissions recorded for one application. Read-only view.',
+      selectApplication: 'Authorized application',
+      selectApplicationPlaceholder: 'Select an application',
+      chooseApplication: 'Select an application to inspect its roles.',
+      noApplications: 'No authorized applications are available.',
+      noRoles: 'No roles are assigned to active members of this application.',
+      loading: 'Loading roles and permissions…',
+      accessDenied: 'Access denied: roles:read permission is required.',
+      systemRole: 'System role',
+      customRole: 'Custom role',
+      permissionsList: 'Effective role permissions',
+            mockupNotice:
         'Mockup only — illustrative permission matrix with no active authentication engine.',
       scopeLabel: 'Scope',
       isolationRuleLabel: 'Isolation Rule',
@@ -860,7 +929,19 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subtitle:
         'دليل تجريبي معزول حسب كل تطبيق. لا توجد أي حسابات إدارية حقيقية.',
       addBtn: 'إضافة ملف تجريبي',
-      warningBanner:
+      apiSubtitle: 'الهويات والعضويات الفعلية التي تعرضها CORE. لا يتم إنشاء الحسابات أو تعديلها.',
+      selectApplication: 'التطبيق المصرح به',
+      selectApplicationPlaceholder: 'اختر تطبيقاً',
+      chooseApplication: 'اختر تطبيقاً لعرض العضويات.',
+      noApplications: 'لا توجد تطبيقات مصرح بها.',
+      noUsers: 'لا توجد هويات مرتبطة بهذا التطبيق.',
+      loading: 'جارٍ تحميل الهويات…',
+      accessDenied: 'تم رفض الوصول: يلزم إذن users:read.',
+      subject: 'معرّف OIDC',
+      identityStatus: 'حالة الهوية',
+      membershipStatus: 'حالة العضوية',
+      assignedRoles: 'الأدوار المسندة',
+            warningBanner:
         'بيانات تجريبية فقط: لا توجد كلمات مرور أو عناوين بريد حقيقية أو جلسات دخول فعلية.',
       displayName: 'الاسم المعروض',
       handle: 'المعرّف التجريبي',
@@ -873,7 +954,18 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       title: 'الأدوار والصلاحيات',
       subtitle:
         'نموذج حوكمة RBAC يوضح إغلاق الوصول المتبادل بين التطبيقات افتراضياً.',
-      mockupNotice:
+      apiSubtitle: 'الأدوار المسندة فعلياً والصلاحيات المسجلة لتطبيق واحد. عرض للقراءة فقط.',
+      selectApplication: 'التطبيق المصرح به',
+      selectApplicationPlaceholder: 'اختر تطبيقاً',
+      chooseApplication: 'اختر تطبيقاً لعرض أدواره.',
+      noApplications: 'لا توجد تطبيقات مصرح بها.',
+      noRoles: 'لا توجد أدوار مسندة لأعضاء نشطين في هذا التطبيق.',
+      loading: 'جارٍ تحميل الأدوار والصلاحيات…',
+      accessDenied: 'تم رفض الوصول: يلزم إذن roles:read.',
+      systemRole: 'دور نظام',
+      customRole: 'دور مخصص',
+      permissionsList: 'الصلاحيات الفعلية للدور',
+            mockupNotice:
         'نموذج استعراضي فقط — مصفوفة صلاحيات توضيحية بدون محرك مصادقة فعلي.',
       scopeLabel: 'النطاق',
       isolationRuleLabel: 'قاعدة العزل',
