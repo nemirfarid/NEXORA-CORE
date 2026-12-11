@@ -298,7 +298,7 @@ export default function App() {
         <>
           {activeSection === 'dashboard' && (
             <DashboardSection
-              snapshot={snapshot}
+              snapshot={snapshot!}
               language={language}
               t={t}
               onNavigate={setActiveSection}
@@ -333,9 +333,9 @@ export default function App() {
 
           {activeSection === 'applications' && kernelBackendMode !== 'api' && (
             <ApplicationsSection
-              applications={snapshot.applications}
-              modules={snapshot.modules}
-              integrations={snapshot.integrations}
+              applications={snapshot!.applications}
+              modules={snapshot!.modules}
+              integrations={snapshot!.integrations}
               language={language}
               t={t}
               registerModalOpen={registerAppModalOpen}
@@ -383,8 +383,8 @@ export default function App() {
 
           {activeSection === 'modules' && kernelBackendMode !== 'api' && (
             <ModulesSection
-              modules={snapshot.modules}
-              applications={snapshot.applications}
+              modules={snapshot!.modules}
+              applications={snapshot!.applications}
               language={language}
               t={t}
               onRegisterModule={handleRegisterModule}
@@ -393,8 +393,8 @@ export default function App() {
 
           {activeSection === 'integrations' && (
             <IntegrationsSection
-              integrations={snapshot.integrations}
-              applications={snapshot.applications}
+              integrations={snapshot!.integrations}
+              applications={snapshot!.applications}
               language={language}
               t={t}
               onRegisterIntegration={handleRegisterIntegration}
@@ -403,9 +403,9 @@ export default function App() {
 
           {activeSection === 'users' && (
             <UsersSection
-              users={snapshot.users}
-              applications={snapshot.applications}
-              roles={snapshot.roles}
+              users={snapshot!.users}
+              applications={snapshot!.applications}
+              roles={snapshot!.roles}
               language={language}
               t={t}
               onCreateDemoUser={handleCreateDemoUser}
@@ -414,7 +414,7 @@ export default function App() {
 
           {activeSection === 'roles' && (
             <RolesSection
-              roles={snapshot.roles}
+              roles={snapshot!.roles}
               language={language}
               t={t}
             />
@@ -422,8 +422,8 @@ export default function App() {
 
           {activeSection === 'audit' && (
             <AuditSection
-              events={snapshot.auditLog}
-              applications={snapshot.applications}
+              events={snapshot!.auditLog}
+              applications={snapshot!.applications}
               language={language}
               t={t}
             />
@@ -431,7 +431,7 @@ export default function App() {
 
           {activeSection === 'settings' && (
             <SettingsSection
-              snapshot={snapshot}
+              snapshot={snapshot!}
               language={language}
               t={t}
               onChangeLanguage={handleLanguageChange}
