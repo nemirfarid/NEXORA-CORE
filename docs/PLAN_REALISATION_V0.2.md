@@ -10,7 +10,7 @@ Status: engineering work plan derived from the audit. A task is complete only wh
 - [x] Reproducible frontend type-check/build in GitHub Actions.
 - [x] Add automated Python and JavaScript dependency vulnerability scans (`pip-audit`, `npm audit`) in the scheduled security workflow.
 - [x] Add full-history Gitleaks scanning; two generic-key false positives in README-only historical commits were manually reviewed and narrowly allowlisted by commit.
-- [ ] Commit a JavaScript lockfile and switch CI to `npm ci` so frontend dependency resolution is reproducible.
+- [x] Commit `package-lock.json` and use `npm ci` in CI so frontend dependency resolution is reproducible.
 
 ## Lot 1 — Backend skeleton
 - [x] Add FastAPI app under `backend/`.
@@ -40,8 +40,9 @@ Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is ch
 - [x] Add tests proving no role means no access, disabled applications deny access, and one application's membership does not grant access to another.
 - [x] Add immediate authorization-revocation tests for removed role grants, removed membership-role assignments, inactive memberships, inactive identities and disabled applications; an HTTP test verifies that a membership revocation denies the next request.
 - [x] Add a negative HTTP guard proving role, membership and role-permission administration endpoints are not exposed for self-service escalation.
-- [ ] Add ABAC attribute policies, positive/negative privilege-escalation scenarios for any future controlled administration workflow, and explicit token/session-revocation semantics.
-- [x] Write a fail-closed ABAC design baseline and attribute-provenance/test matrix; this is documentation only, not an implementation. See `docs/ABAC_POLICY_MODEL_V0.1.md`.
+- [x] Implement fail-closed ABAC evaluation after RBAC for CORE registry `registry:read` and `registry:manage`, using server-loaded identity, membership and application attributes.
+- [ ] Extend ABAC to other resource families only after their attributes and policies are defined; add controlled-administration privilege-escalation scenarios and explicit token/session-revocation semantics.
+- [x] Write the fail-closed ABAC policy baseline and attribute-provenance/test matrix. The registry policy subset is implemented and tested; the remaining policy families are design requirements. See `docs/ABAC_POLICY_MODEL_V0.1.md`.
 
 Acceptance: authentication and permission primitives are implemented and unit-tested. The lot is **not complete** until an identity provider is selected and connected, PKCE is implemented, administrative provisioning is controlled, and remaining ABAC/session controls pass.
 
@@ -50,7 +51,7 @@ Acceptance: authentication and permission primitives are implemented and unit-te
 - [x] Add PostgreSQL row-level security to the CORE module registry; relational constraints and foreign keys are present.
 - [x] Test direct object-reference attacks against module IDs; forged application IDs are not accepted by repository APIs.
 - [x] Test cross-app denial for module list, read, create, update and delete.
-- [ ] Test export isolation.
+- [ ] Test export isolation (no export endpoint is currently exposed).
 - [x] Implement authenticated HTTP registry CRUD routes with server-derived application scope and no business payload fields.
 - [x] Add request validation: strict fields, 16 KiB config limit, six-level nesting limit, credential-like key rejection and empty/null PATCH rejection.
 - [x] Add HTTP tests for CRUD, authentication, validation, duplicate conflicts, cross-app IDOR attempts and immediate membership revocation.
@@ -104,11 +105,23 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - The frontend has a separate TypeScript `CoreContext` contract and `HttpKernelService.getCoreContext()`; the local demo adapter remains unchanged. API mode remains opt-in because OIDC browser bootstrap and the complete frontend snapshot contract are pending. See `docs/FRONTEND_CORE_CONTEXT_V1.md` and `docs/ADAPTATEUR_FRONTEND_V0.5.md`.
 - The frontend demo `KernelSnapshot` is not yet a server DTO; the API snapshot route is deliberately withheld rather than returning fabricated users, roles, alerts or settings.
 - Security audit workflow `.github/workflows/security-audit.yml` runs on pushes, PRs and weekly schedule. At run #48828502391 / commit `6c54cc1`, Python dependency audit, JavaScript dependency audit and full-history Gitleaks all passed; the two README findings were confirmed as generic-pattern false positives and allowlisted only for their exact historical commits.
-- Dependency audit initially identified advisories affecting PyJWT 2.10.1, Starlette 0.46.2 and pytest 8.3.5. The branch now pins PyJWT 2.15.1, FastAPI 0.167.0, Starlette 1.10.0 and pytest 9.0.3. Backend CI run #48828371959 passed 52 tests with one Starlette TestClient deprecation warning; PostgreSQL migrations and frontend checks passed. A committed npm lockfile remains outstanding.
+- Dependency audit initially identified advisories affecting older PyJWT, Starlette and pytest pins. The branch now pins PyJWT 2.15.1, FastAPI 0.167.0, Starlette 1.10.0 and pytest 9.0.3. A committed npm lockfile is present and CI uses `npm ci`.
 - Latest verified functional CI checkpoint after dependency hardening and the anti-escalation regression test: GitHub Actions run #48828782491, commit `4c57f330eb1841fbb68d384315f6bbb8da729baa`: 53 backend tests passed with no Starlette TestClient deprecation warning; PostgreSQL migrations and restricted-role provisioning succeeded, and frontend TypeScript/Vite build succeeded.
 - Security audit run #48828782531 on the same commit passed Python dependency audit, JavaScript dependency audit and full-history Gitleaks scanning. The two generic-key detections were confirmed as false positives in README-only historical commits and are allowlisted by exact commit IDs, not by path or broad pattern.
 - Vulnerable pinned Python dependencies were upgraded: FastAPI 0.167.0, Starlette 1.10.0, PyJWT 2.15.1 and pytest 9.0.3. Test tooling now uses `httpx2==2.18.1` to avoid Starlette's deprecated legacy httpx TestClient path.
 - Documentation follow-up: denial telemetry still requires a separate security channel; it is not persisted by bypassing application-scoped RLS.
 
-- ABAC design baseline added in `docs/ABAC_POLICY_MODEL_V0.1.md`; implementation, policy enforcement and tests remain explicitly pending.
+- ABAC design baseline is in `docs/ABAC_POLICY_MODEL_V0.1.md`; fail-closed enforcement for registry read/manage is implemented after RBAC. ABAC for non-registry resource families remains pending.
 - No real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
+
+
+## Latest verification — 2026-12-11
+
+- Current working head: `4b23fb4e2d77380899584e1e8b8af236177920d3` on `work/technical-foundation-v0.2`.
+- Current PR #1 remains open and draft; no merge or deployment has occurred. The base `main` remains at `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
+- Backend CI and Security Audit passed on both push and pull-request events for the current head.
+- Backend suite: 81 tests passed, including PostgreSQL 16 migrations, restricted application-role RLS checks, append-only audit triggers, and the scoped Core Context module count.
+- Frontend lockfile reproducibility, TypeScript check and Vite build passed. Python dependency audit, JavaScript dependency audit and full-history Gitleaks passed.
+- A non-blocking PyJWT warning remains in the negative HS256 test because its deliberately invalid HMAC test key is shorter than the recommended length. HS256 is rejected as expected.
+- The latest documentation-only code correction aligns the ABAC evaluator module docstring with its existing registry authorization integration.
+- Outstanding release gates remain: select and connect an OIDC provider; browser authorization-code + PKCE; controlled identity/membership provisioning; complete frontend snapshot migration; export-isolation tests; ABAC for non-registry resources; approval workflow; accessibility/localization regression; backup/restore, deployment and independent security review.
