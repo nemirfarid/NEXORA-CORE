@@ -74,7 +74,7 @@ Acceptance: registry writes create verifiable append-only audit events; CI prove
 - [x] Add typed HTTP adapter implementing the existing service boundary.
 - [x] Add loading, connection error, unauthorized, permission-denied and expired-session states.
 - [x] Add configuration-based API selection; inject access tokens in memory and do not persist them in browser storage.
-- [ ] Remove misleading production status labels until backed by server evidence.
+- [x] Remove misleading production status labels until backed by server evidence.
 
 Acceptance: demo mode remains functional; TypeScript and Vite build pass in CI. API mode is deliberately not production-ready until OIDC browser bootstrap, the complete frontend snapshot contract and provider provisioning exist.
 
@@ -142,3 +142,11 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Backend CI passed on push run `48870484047` and PR run `48870488030`; PR test job reports `91 passed` and the PostgreSQL 16 migration + custom-format backup/restore rehearsal passed. Frontend lockfile, TypeScript and Vite build checks passed in both workflows.
 - Security Audit passed on push run `48870484099` and PR run `48870488036` (Gitleaks, Python and JavaScript dependency audits).
 - This adds regression coverage only; no identity provider, provisioning endpoint, new role-grant capability or production configuration was introduced.
+
+
+## Frontend demo-state wording — 2026-12-11
+
+- Updated French, English and Arabic dashboard labels: kernel health is now explicitly `not evaluated (demo)`, and isolation labels identify an illustrative local-demo rule rather than claiming runtime verification.
+- The dashboard subtitle and isolation explanation now state that the displayed indicators and namespaces are fictitious and do not prove backend runtime state or isolation.
+- Frontend code commit: `fd182414c6a3d984964ab2922fc046d9ef40a503`.
+- This is a wording/safety-boundary correction only. It does not create a server snapshot endpoint, change the demo dataset, or claim full frontend migration. The authenticated context endpoint remains the only server-backed frontend data currently exposed.
