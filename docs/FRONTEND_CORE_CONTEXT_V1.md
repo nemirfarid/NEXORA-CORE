@@ -15,6 +15,8 @@ The context panel is displayed even if the legacy snapshot request fails. This m
 
 The panel is localized in French, English and Arabic. The local demo adapter has no context implementation and remains unchanged; therefore the panel is not shown in demo mode.
 
+The demo dashboard's health and isolation labels explicitly identify themselves as illustrative. They do not claim that the backend is operational or that runtime isolation has been verified by the frontend.
+
 ## Deliberate boundaries
 
 - This does not implement OIDC browser authorization-code + PKCE or configure an identity provider.
