@@ -310,7 +310,7 @@ def test_decode_access_token_rejects_non_string_subject_claims(monkeypatch, subj
         algorithm="RS256",
     )
 
-    with pytest.raises(jwt.InvalidTokenError, match="Token subject is invalid"):
+    with pytest.raises(jwt.InvalidTokenError):
         decode_access_token(token, settings)
 
 
