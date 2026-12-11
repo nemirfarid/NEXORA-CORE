@@ -108,3 +108,39 @@ def test_audit_events_are_append_only_in_sqlite(tmp_path):
             assert event.action == "module.created"
     finally:
         engine.dispose()
+
+
+
+@pytest.mark.parametrize(
+    ("action", "resource_type", "resource_id", "application_id"),
+    [
+        ("identity.promoted", "application_module", "module-123", "valid-application-id"),
+        ("module.created", "x" * 101, "module-123", "valid-application-id"),
+        ("module.created", "application_module", "x" * 121, "valid-application-id"),
+        ("module.created", "application_module", "module-123", "x" * 37),
+    ],
+)
+def test_audit_repository_rejects_unapproved_actions_and_unbounded_identifiers(
+    tmp_path, action, resource_type, resource_id, application_id
+):
+    database = tmp_path / "audit-validation.sqlite"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database.as_posix()}")
+    command.upgrade(config, "head")
+
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    factory = build_session_factory(engine)
+    principal = AuthenticatedPrincipal("https://issuer.example", "audit-actor")
+    try:
+        with factory() as session:
+            with pytest.raises(ValueError):
+                AuditEventRepository(session).append(
+                    principal=principal,
+                    application_id=application_id,
+                    action=action,
+                    resource_type=resource_type,
+                    resource_id=resource_id,
+                )
+            assert session.scalar(select(AuditEvent.id)) is None
+    finally:
+        engine.dispose()
