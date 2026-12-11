@@ -39,7 +39,8 @@ Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is ch
 - [x] Add deny-by-default RBAC checks scoped to an enabled application.
 - [x] Add tests proving no role means no access, disabled applications deny access, and one application's membership does not grant access to another.
 - [x] Add immediate authorization-revocation tests for removed role grants, removed membership-role assignments, inactive memberships, inactive identities and disabled applications; an HTTP test verifies that a membership revocation denies the next request.
-- [ ] Add ABAC attribute policies, role-escalation tests and explicit token/session-revocation semantics.
+- [x] Add a negative HTTP guard proving role, membership and role-permission administration endpoints are not exposed for self-service escalation.
+- [ ] Add ABAC attribute policies, positive/negative privilege-escalation scenarios for any future controlled administration workflow, and explicit token/session-revocation semantics.
 
 Acceptance: authentication and permission primitives are implemented and unit-tested. The lot is **not complete** until an identity provider is selected and connected, PKCE is implemented, administrative provisioning is controlled, and remaining ABAC/session controls pass.
 
@@ -103,6 +104,9 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - The frontend demo `KernelSnapshot` is not yet a server DTO; the API snapshot route is deliberately withheld rather than returning fabricated users, roles, alerts or settings.
 - Security audit workflow `.github/workflows/security-audit.yml` runs on pushes, PRs and weekly schedule. At run #48828502391 / commit `6c54cc1`, Python dependency audit, JavaScript dependency audit and full-history Gitleaks all passed; the two README findings were confirmed as generic-pattern false positives and allowlisted only for their exact historical commits.
 - Dependency audit initially identified advisories affecting PyJWT 2.10.1, Starlette 0.46.2 and pytest 8.3.5. The branch now pins PyJWT 2.15.1, FastAPI 0.167.0, Starlette 1.10.0 and pytest 9.0.3. Backend CI run #48828371959 passed 52 tests with one Starlette TestClient deprecation warning; PostgreSQL migrations and frontend checks passed. A committed npm lockfile remains outstanding.
-- Latest verified functional CI checkpoint: GitHub Actions run #192, commit `022acca23cd429256664a946f6cd24ad8d6c7215`: 52 backend tests passed (one warning), PostgreSQL migrations and restricted-role provisioning succeeded, and frontend TypeScript/Vite build succeeded.
-- Documentation-only follow-up commit `3b4973f07b1452e4b045c93aad66a7013f6786c7` clarifies that denial telemetry needs a separate security channel; its GitHub Actions run #193 completed successfully.
+- Latest verified functional CI checkpoint after dependency hardening and the anti-escalation regression test: GitHub Actions run #48828782491, commit `4c57f330eb1841fbb68d384315f6bbb8da729baa`: 53 backend tests passed with no Starlette TestClient deprecation warning; PostgreSQL migrations and restricted-role provisioning succeeded, and frontend TypeScript/Vite build succeeded.
+- Security audit run #48828782531 on the same commit passed Python dependency audit, JavaScript dependency audit and full-history Gitleaks scanning. The two generic-key detections were confirmed as false positives in README-only historical commits and are allowlisted by exact commit IDs, not by path or broad pattern.
+- Vulnerable pinned Python dependencies were upgraded: FastAPI 0.167.0, Starlette 1.10.0, PyJWT 2.15.1 and pytest 9.0.3. Test tooling now uses `httpx2==2.18.1` to avoid Starlette's deprecated legacy httpx TestClient path.
+- Documentation follow-up: denial telemetry still requires a separate security channel; it is not persisted by bypassing application-scoped RLS.
+
 - No real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
