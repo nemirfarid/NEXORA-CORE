@@ -44,3 +44,14 @@ The frontend HTTP adapter now calls this endpoint and renders the server registr
 The frontend now gates every section that has not yet received a server-backed contract. In API mode, only Applications and Modules render the authenticated CORE registry DTO. Dashboard, Integrations, Users, Roles, Audit and Settings show the localized snapshot-unavailable state regardless of whether the legacy snapshot endpoint happens to return a payload. This prevents a demo-shaped response from being mistaken for authoritative server data. Demo mode continues to use the local mock snapshot and its existing sections.
 
 Implementation commit: `afd750649d28ef62f3239456e7c421e838262829`. CI validation pending.
+
+
+## CORE audit read API — frontend integration
+
+The Audit navigation screen now has a distinct API-mode implementation backed only by `GET /api/v1/core/audit-events`. It offers an explicit selector populated from the authenticated CORE registry; it does not assume that any application is authorized and does not automatically query a guessed slug.
+
+Selecting an application requests at most 50 events for that exact slug. The screen displays the server DTO fields (timestamp, action, resource, outcome, actor subject and request ID), supports CSV export of the returned page, and handles loading, empty, network, authentication and permission-denied states. A 403 is surfaced as a missing `audit:read` grant; the UI does not attempt to create or infer permissions.
+
+API mode no longer renders the local demo audit events. The existing `AuditSection` and its mock dataset remain unchanged for local demo mode. The API contract is typed separately and no audit DTO is cast into the demo `AuditEvent` type. Labels and states are localized in French, English and Arabic.
+
+The API route is read-only and application-scoped; the frontend does not provide audit mutation or cross-application aggregation.
