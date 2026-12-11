@@ -2,6 +2,7 @@ import os
 from logging.config import fileConfig
 
 from alembic import context
+from dotenv import dotenv_values
 from sqlalchemy import engine_from_config, pool
 
 from app.db.base import Base
@@ -12,7 +13,9 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-database_url = os.getenv("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+configured_url = config.get_main_option("sqlalchemy.url")
+local_env_url = dotenv_values(".env").get("DATABASE_URL") if configured_url == "sqlite:///./nexora_core.db" else None
+database_url = os.getenv("DATABASE_URL") or local_env_url or configured_url
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 
