@@ -218,3 +218,67 @@ def test_decode_access_token_rejects_non_rs256_algorithm(monkeypatch):
 
     with pytest.raises(jwt.InvalidAlgorithmError):
         decode_access_token(token, settings)
+
+
+def test_decode_access_token_rejects_oversized_input_before_jwks_lookup(monkeypatch):
+    from app.auth.oidc import MAX_ACCESS_TOKEN_LENGTH
+
+    def unexpected_lookup(*_args, **_kwargs):
+        raise AssertionError("Oversized token must be rejected before JWKS lookup")
+
+    monkeypatch.setattr("app.auth.oidc.PyJWKClient", unexpected_lookup)
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token("x" * (MAX_ACCESS_TOKEN_LENGTH + 1), settings)
+
+
+def test_decode_access_token_rejects_whitespace_before_jwks_lookup(monkeypatch):
+    def unexpected_lookup(*_args, **_kwargs):
+        raise AssertionError("Malformed token must be rejected before JWKS lookup")
+
+    monkeypatch.setattr("app.auth.oidc.PyJWKClient", unexpected_lookup)
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token("header. payload.signature", settings)
+
+
+@pytest.mark.parametrize("subject", ["", " subject", "subject ", "sujet-é", "s" * 256])
+def test_decode_access_token_rejects_invalid_oidc_subject(monkeypatch, subject):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": settings.oidc_audience,
+            "sub": subject,
+            "iat": now,
+            "exp": now + 300,
+        },
+        private_key,
+        algorithm="RS256",
+    )
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token(token, settings)
