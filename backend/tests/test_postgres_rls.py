@@ -2,6 +2,7 @@ import os
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from app.auth.oidc import AuthenticatedPrincipal
@@ -9,6 +10,7 @@ from app.config import Settings
 from app.db.models import (
     Application,
     ApplicationModule,
+    AuditEvent,
     Identity,
     Membership,
     MembershipRole,
@@ -54,6 +56,8 @@ def test_postgresql_row_level_security_enforces_application_scope():
                 ApplicationModule(application_id=app_b.id, module_key="beta", display_name="Beta"),
             ])
             admin.commit()
+            app_a_id = app_a.id
+            app_b_id = app_b.id
 
         app_engine = build_engine(Settings(app_env="test", database_url=app_url))
         app_factory = sessionmaker(bind=app_engine, autoflush=False, expire_on_commit=False)
@@ -61,6 +65,7 @@ def test_postgresql_row_level_security_enforces_application_scope():
             with app_factory() as session:
                 # The restricted database role sees no rows without a transaction-local scope.
                 assert session.scalars(select(ApplicationModule)).all() == []
+                assert session.scalars(select(AuditEvent)).all() == []
                 repository = ApplicationScopedModuleRepository(session)
                 modules = repository.list_modules(principal, "rls-beautizy")
                 assert [module.module_key for module in modules] == ["alpha"]
@@ -70,11 +75,31 @@ def test_postgresql_row_level_security_enforces_application_scope():
                     principal, "rls-beautizy", "gamma", "Gamma"
                 )
                 assert created.module_key == "gamma"
+                events = session.scalars(select(AuditEvent)).all()
+                assert len(events) == 1
+                assert events[0].application_id == app_a_id
                 session.commit()
+
+            with app_factory() as session:
+                # A forged app B audit insert without app B authorization is rejected by RLS.
+                session.add(AuditEvent(
+                    application_id=app_b_id,
+                    actor_issuer=principal.issuer,
+                    actor_subject=principal.subject,
+                    action="module.created",
+                    resource_type="application_module",
+                    resource_id="forged-resource",
+                    outcome="success",
+                    metadata_json={},
+                ))
+                with pytest.raises(IntegrityError):
+                    session.commit()
+                session.rollback()
 
             with app_factory() as session:
                 # SET LOCAL scope is reset at transaction end.
                 assert session.scalars(select(ApplicationModule)).all() == []
+                assert session.scalars(select(AuditEvent)).all() == []
         finally:
             app_engine.dispose()
     finally:
