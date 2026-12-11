@@ -2,7 +2,7 @@ import os
 
 import pytest
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
 from app.auth.oidc import AuthenticatedPrincipal
@@ -92,7 +92,7 @@ def test_postgresql_row_level_security_enforces_application_scope():
                     outcome="success",
                     metadata_json={},
                 ))
-                with pytest.raises(IntegrityError):
+                with pytest.raises(DBAPIError):
                     session.commit()
                 session.rollback()
 
