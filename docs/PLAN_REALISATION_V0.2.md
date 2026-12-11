@@ -975,12 +975,18 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Documentation only. No runtime code, schema, migration, permission, role, identity, membership, grant, production data, ecosystem application repository or deployment was changed.
 
 
-## Vérification la plus récente — 2026-12-12
+## Vérification de gouvernance et CI — 2026-12-12
 
-- HEAD validé : `eb8122cfaa1765c6763a1630542632bd30923f4c` sur `work/technical-foundation-v0.2`.
-- Le registre `docs/GOVERNANCE_DECISION_REGISTER_V0.1.md` centralise GOV-01 à GOV-08. Les huit décisions restent explicitement **NON DÉCIDÉES** ; aucune option, matrice de rôles, politique d'approbation, durée de conservation ou configuration d'IdP n'est réputée approuvée.
-- Les quatre workflows portant sur ce HEAD exact sont terminés avec succès : Backend CI push `48898173508`, Backend CI pull request `48898179221`, Security Audit push `48898173519`, Security Audit pull request `48898179269`. Tous les jobs ont réussi, y compris tests backend, contrôle frontend (TypeScript/build), répétition isolée PostgreSQL migration/backup/restore, Gitleaks et audits des dépendances Python/JavaScript.
-- Cette répétition PostgreSQL demeure une preuve CI isolée, pas une certification de reprise après sinistre en production.
-- PR #1 : ouverte, brouillon, non fusionnée ; HEAD `eb8122cfaa1765c6763a1630542632bd30923f4c`, base `main` = `994be26dbb5aa0d436cb4b7593b04880f0ea070d`. Le SHA de `main` est inchangé.
-- Aucun code runtime, modèle, migration, endpoint, permission, identité, membership, rôle, grant, secret, donnée de production ou dépôt BEAUTIZY/MEDIZY/ILMIZY n'a été modifié dans ce lot documentaire. Aucun déploiement n'a eu lieu.
-- Prochaine étape autorisée : obtenir et consigner les décisions GOV-01 à GOV-08 auprès des responsables compétents, puis réévaluer les gates. En leur absence, ne pas implémenter le workflow d'accès ni migrer le catalogue de rôles.
+- HEAD d'implémentation précédemment validé : `eb8122cfaa1765c6763a1630542632bd30923f4c`. Ses quatre workflows CI avaient réussi.
+- Le commit documentaire suivant `476f5c2dc3152216388d01e5f82c5f3e713cc864` met à jour ce plan uniquement ; il ne modifie aucun runtime, schéma, migration, endpoint, permission, identité, membership, rôle, grant, secret ou donnée de production.
+- Les quatre workflows portant sur le HEAD documentaire exact `476f5c2dc3152216388d01e5f82c5f3e713cc864` sont terminés avec succès :
+  - Backend CI push : `48898559935`
+  - Security Audit push : `48898559955`
+  - Backend CI pull request : `48898567170`
+  - Security Audit pull request : `48898567229`
+- Tous les jobs ont réussi : tests backend, contrôles frontend (TypeScript/build), répétition PostgreSQL isolée, Gitleaks et audits des dépendances Python/JavaScript.
+- La répétition PostgreSQL est une preuve CI isolée ; elle ne constitue pas une certification de reprise après sinistre en production.
+- PR #1 reste ouverte, en brouillon et non fusionnée ; son HEAD est `476f5c2dc3152216388d01e5f82c5f3e713cc864`. La base `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
+- Les décisions GOV-01 à GOV-08 restent **NON DÉCIDÉES** dans `docs/GOVERNANCE_DECISION_REGISTER_V0.1.md`. Aucun workflow d'approbation ni migration du catalogue de rôles ne doit être implémenté avant les décisions et preuves requises.
+- Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été touché ; aucun déploiement n'a eu lieu.
+- Prochaine étape autorisée : obtenir et consigner les décisions GOV-01 à GOV-08 auprès des responsables compétents, puis réévaluer les gates GO / NO-GO. En leur absence, conserver le périmètre en lecture seule et ne pas inventer de configuration métier ou d'exploitation.
