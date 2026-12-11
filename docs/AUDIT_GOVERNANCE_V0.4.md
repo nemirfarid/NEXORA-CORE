@@ -16,6 +16,7 @@ Chaque événement contient l'identité vérifiée (issuer + subject), l'applica
 - Des triggers SQLite bloquent UPDATE et DELETE.
 - PostgreSQL utilise un trigger bloquant UPDATE et DELETE, y compris pour le propriétaire de table.
 - PostgreSQL RLS isole les événements par application.
+- CI vérifie le refus d'un INSERT avec un périmètre falsifié, ainsi que le blocage UPDATE/DELETE même via le rôle propriétaire.
 - La migration applique une contrainte de résultat et des index pour l'application et la date.
 
 ## Minimisation et redaction
@@ -29,6 +30,7 @@ Les événements de succès sont insérés dans la même transaction que l'opér
 ## Limites
 
 - Les refus d'autorisation ne sont pas encore persistés comme événements ; ils sont refusés côté serveur.
+- La suite CI valide 39 tests, dont une intégration PostgreSQL réelle pour RLS et append-only.
 - Les routes HTTP de gestion du registre ne sont pas exposées.
 - Les opérations à fort impact (élévation de privilèges, export massif, transfert de propriété, suppression globale) ne sont pas disponibles. Un mécanisme d'approbation humaine devra être ajouté avant leur activation.
 - La conservation, rotation, export sécurisé et surveillance des journaux relèvent de la préparation à la production.
