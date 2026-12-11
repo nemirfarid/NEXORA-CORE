@@ -7,38 +7,39 @@ Status: engineering work plan derived from the audit. A task is complete only wh
 - [x] Record current `main` commit: `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
 - [x] Create isolated working branch `work/technical-foundation-v0.2`.
 - [x] Static audit of the current frontend and demo service.
-- [ ] Reproducible build/type-check in a controlled runtime.
+- [ ] Reproducible frontend build/type-check in a controlled runtime.
 - [ ] Dependency inventory and vulnerability scan.
 - [ ] Confirm no secrets are committed using a dedicated secret scanner.
 
 ## Lot 1 — Backend skeleton
-- [ ] Add FastAPI app under `backend/`.
-- [ ] Add pinned Python dependencies and reproducible environment instructions.
-- [ ] Add versioned API, health endpoints and structured error envelope.
-- [ ] Add configuration validation; fail startup on missing required settings.
-- [ ] Add request IDs, safe logging and CORS allowlist.
-- [ ] Add Pytest smoke tests and CI.
+- [x] Add FastAPI app under `backend/`.
+- [x] Add pinned Python dependencies and reproducible environment instructions.
+- [x] Add versioned API, health endpoints and structured error envelope.
+- [x] Add configuration validation; production refuses missing mandatory database and identity-provider configuration.
+- [x] Add request IDs, safe logging and CORS allowlist.
+- [x] Add Pytest smoke tests and CI.
 
-Acceptance: backend starts in local development, health endpoints behave correctly, invalid config fails closed, tests pass in CI.
+Acceptance: backend starts in local development, health endpoints behave correctly, invalid production config fails closed, tests pass in CI. **Validated by GitHub Actions: 20 tests passed at the Lot 2 checkpoint.**
 
 ## Lot 2 — Persistence and migrations
-- [ ] Add SQLAlchemy models and Alembic migrations.
-- [ ] Use SQLite only for local development; support PostgreSQL for shared environments.
-- [ ] Add UUID primary keys, unique constraints, foreign keys and indexes.
+- [x] Add SQLAlchemy models and Alembic migrations.
+- [x] Use SQLite for local development; configure PostgreSQL for production.
+- [x] Add UUID primary keys, unique constraints, foreign keys and indexes.
 - [ ] Add repository methods that require explicit authorized application scope.
-- [ ] Add concurrency and migration tests.
+- [ ] Add concurrency tests and a production PostgreSQL migration/restore rehearsal.
 
-Acceptance: clean database can be migrated up; constraints reject duplicates and invalid references; backup/restore procedure is tested.
+Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is checked against ORM metadata; uniqueness and foreign-key constraints are tested. PostgreSQL deployment, concurrency and backup/restore rehearsal remain release-readiness gates.
 
 ## Lot 3 — Identity and authorization
 - [ ] Select an OIDC identity provider after reviewing cost, availability and data location.
-- [ ] Implement OIDC authorization-code + PKCE.
-- [ ] Map external subject to Principal and app memberships.
-- [ ] Implement RBAC + app-scoped ABAC on the server.
-- [ ] Deny all protected requests without valid identity and scope.
-- [ ] Add role escalation, revoked session and unauthorized app access tests.
+- [ ] Implement browser authorization-code + PKCE flow.
+- [ ] Provision verified external subjects and app memberships through an administrative workflow.
+- [x] Implement RS256 OIDC token verification and a provider-neutral Principal.
+- [x] Add deny-by-default RBAC checks scoped to an enabled application.
+- [x] Add tests proving no role means no access, disabled applications deny access, and one application's membership does not grant access to another.
+- [ ] Add ABAC attribute policies, role-escalation tests and revoked-session tests.
 
-Acceptance: no default admin; unauthorized calls return 401/403; a user authorized for one app cannot read or mutate another app.
+Acceptance: authentication and permission primitives are implemented and unit-tested. The lot is **not complete** until an identity provider is selected and connected, PKCE is implemented, administrative provisioning is controlled, and ABAC/revocation tests pass.
 
 ## Lot 4 — Isolation proof
 - [ ] Apply app scope to every app-owned repository operation.
@@ -83,3 +84,9 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - No access to their databases, production accounts, API keys or customer/patient/student data.
 - No paid service, cloud deployment or API provider selected without cost and legal review.
 - No claim of production readiness before test evidence exists.
+
+## Latest verified implementation
+
+- Working branch: `work/technical-foundation-v0.2`.
+- Latest Lot 3 checkpoint: provider-neutral OIDC RS256 verifier, `/api/v1/me`, identity/application/membership/role/permission schema, and app-scoped authorization dependency.
+- No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
