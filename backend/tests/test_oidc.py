@@ -85,3 +85,42 @@ def test_decode_access_token_requires_oidc_configuration():
     settings = Settings(app_env="test")
     with pytest.raises(OIDCConfigurationError):
         decode_access_token("token", settings)
+
+
+def test_current_identity_endpoint_returns_only_verified_identity(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        database_url=f"sqlite:///{(tmp_path / 'api.sqlite').as_posix()}",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": settings.oidc_audience,
+            "sub": "verified-subject",
+            "iat": now,
+            "exp": now + 300,
+        },
+        private_key,
+        algorithm="RS256",
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+    assert response.json() == {
+        "authenticated": True,
+        "issuer": "https://identity.example.dz/issuer",
+        "subject": "verified-subject",
+    }
