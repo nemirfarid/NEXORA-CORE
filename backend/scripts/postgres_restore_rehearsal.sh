@@ -73,4 +73,37 @@ assert_query "SELECT count(*) FROM pg_class WHERE relname IN ('application_modul
 assert_query "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND ((tablename='application_modules' AND policyname='application_modules_app_scope') OR (tablename='audit_events' AND policyname='audit_events_app_scope')) AND cmd='ALL' AND qual LIKE '%app.current_application_id%' AND with_check LIKE '%app.current_application_id%'" "2"
 assert_query "SELECT count(*) FROM pg_trigger WHERE tgrelid='audit_events'::regclass AND NOT tgisinternal AND tgname IN ('audit_events_no_update','audit_events_no_delete')" "2"
 
+# Verify the restored policies enforce isolation under the restricted runtime role,
+# not merely that their catalog definitions survived the dump/restore.
+psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
+GRANT SELECT ON application_modules, audit_events TO nexora_app;
+BEGIN;
+SET LOCAL ROLE nexora_app;
+DO $
+BEGIN
+  IF (SELECT count(*) FROM application_modules) <> 0 THEN
+    RAISE EXCEPTION 'runtime role can read modules without application scope';
+  END IF;
+  IF (SELECT count(*) FROM audit_events) <> 0 THEN
+    RAISE EXCEPTION 'runtime role can read audit events without application scope';
+  END IF;
+  PERFORM set_config('app.current_application_id', '00000000-0000-4000-8000-000000000001', true);
+  IF (SELECT count(*) FROM application_modules) <> 1 THEN
+    RAISE EXCEPTION 'runtime role cannot read the restored module in its application scope';
+  END IF;
+  IF (SELECT count(*) FROM audit_events) <> 1 THEN
+    RAISE EXCEPTION 'runtime role cannot read the restored audit event in its application scope';
+  END IF;
+  PERFORM set_config('app.current_application_id', '00000000-0000-4000-8000-000000000099', true);
+  IF (SELECT count(*) FROM application_modules) <> 0 THEN
+    RAISE EXCEPTION 'runtime role can read another application module';
+  END IF;
+  IF (SELECT count(*) FROM audit_events) <> 0 THEN
+    RAISE EXCEPTION 'runtime role can read another application audit event';
+  END IF;
+END;
+$;
+ROLLBACK;
+SQL
+
 echo "PostgreSQL migration + custom-format backup/restore rehearsal passed."
