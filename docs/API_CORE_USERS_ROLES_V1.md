@@ -59,3 +59,9 @@ Only roles currently assigned to active memberships of active identities in the 
 - No user/role administration write endpoint is exposed by this change.
 - The frontend requires an explicit application selection from the authenticated registry and displays server responses only. The demo directory and illustrative permission matrix remain restricted to demo mode.
 - The API does not claim that an external identity provider, production provisioning workflow, or administrative approval process is configured.
+
+## Example-data and catalogue boundary
+
+The JSON examples above are illustrative contract examples only. In particular, values such as `registry_reader`, `registry:read` and `users:read` are not a production role catalogue, an approved application-role eligibility matrix, or evidence that these grants exist in any deployed environment. Test fixtures may create such values solely to exercise the read-only API.
+
+The roles endpoint reports persisted roles and permission mappings that are currently assigned to active memberships of active identities in the selected application. It does not enumerate all assignable roles, establish that a role is eligible for that application, classify role risk, or authorize a new assignment. Those decisions remain blocked on the governed inventory and explicit application-role policy described in `ROLE_CATALOG_GOVERNANCE_V0.1.md`.
