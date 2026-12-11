@@ -14,6 +14,7 @@ from app.auth.oidc import AuthenticatedPrincipal
 from app.config import Settings, get_settings
 from app.db.session import build_engine, build_session_factory
 from app.api import router as registry_router
+from app.context_api import router as core_context_router
 
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 logger = logging.getLogger("nexora.api")
@@ -80,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     application.include_router(registry_router, prefix=config.api_v1_prefix)
+    application.include_router(core_context_router, prefix=config.api_v1_prefix)
 
     @application.get("/health/live", tags=["health"])
     async def liveness():
