@@ -304,6 +304,6 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 ## Vérification comportementale RLS après restauration — 2026-12-11
 
 - Le rehearsal de restauration vérifie désormais le comportement effectif des politiques restaurées sous le rôle PostgreSQL runtime restreint `nexora_app`, en plus de leur présence dans `pg_policies`.
-- Après restauration dans une base temporaire, le script accorde uniquement les SELECT nécessaires sur les deux tables de test, passe localement au rôle runtime, puis vérifie : zéro ligne sans contexte applicatif, une ligne avec l'identifiant applicatif restauré, et zéro ligne avec un autre identifiant.
+- Après restauration dans une base temporaire, le script accorde uniquement USAGE sur le schéma public et SELECT sur les deux tables de test, passe localement au rôle runtime, puis vérifie : zéro ligne sans contexte applicatif, une ligne avec l'identifiant applicatif restauré, et zéro ligne avec un autre identifiant.
 - Le test s'exécute dans une transaction annulée (`ROLLBACK`) et la base cible est supprimée par le nettoyage du rehearsal. Aucun rôle, grant, schéma ou donnée persistant hors des bases temporaires du CI n'est modifié.
-- Commit du script : `62e261942fdd33a2c7fa330c29304e811af37a32`. La validation CI push/PR de ce HEAD est en attente ; aucune réussite n'est revendiquée avant la fin des workflows.
+- Commits du script : `62e261942fdd33a2c7fa330c29304e811af37a32` et correctif du privilège USAGE du schéma `be9f397b19a95e85fb7252c6c67a3ba1ce9b6d21`. La validation CI push/PR du HEAD final est en attente ; aucune réussite n'est revendiquée avant la fin des workflows.
