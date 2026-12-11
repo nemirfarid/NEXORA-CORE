@@ -52,11 +52,13 @@ def test_context_lists_only_active_memberships_for_enabled_applications(tmp_path
             identity = Identity(issuer=PRINCIPAL.issuer, subject=PRINCIPAL.subject)
             active_app = Application(slug="beautizy", name="BEAUTIZY", is_enabled=True)
             disabled_app = Application(slug="medizy", name="MEDIZY", is_enabled=False)
-            session.add_all([identity, active_app, disabled_app])
+            inactive_membership_app = Application(slug="ilmizy", name="ILMIZY", is_enabled=True)
+            session.add_all([identity, active_app, disabled_app, inactive_membership_app])
             session.flush()
             session.add_all([
                 Membership(identity_id=identity.id, application_id=active_app.id, is_active=True),
                 Membership(identity_id=identity.id, application_id=disabled_app.id, is_active=True),
+                Membership(identity_id=identity.id, application_id=inactive_membership_app.id, is_active=False),
             ])
             session.commit()
 
@@ -92,6 +94,17 @@ def test_context_does_not_return_memberships_for_inactive_identity(tmp_path):
         payload = response.json()
         assert payload["identity"] == {"registered": True, "active": False}
         assert payload["applications"] == []
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_context_requires_authentication(tmp_path):
+    client, application = build_context_client(tmp_path)
+    try:
+        application.dependency_overrides.pop(get_current_principal)
+        response = client.get("/api/v1/core/context")
+        assert response.status_code == 401
     finally:
         client.close()
         application.state.engine.dispose()
