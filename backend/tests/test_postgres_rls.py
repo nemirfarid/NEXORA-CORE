@@ -219,3 +219,82 @@ def test_postgresql_runtime_role_is_not_owner_superuser_or_bypassrls():
     finally:
         app_engine.dispose()
         admin_engine.dispose()
+
+
+
+def test_postgresql_runtime_role_has_no_control_plane_write_privileges():
+    """Runtime may read CORE auth metadata, but cannot administer identities or grants."""
+    from sqlalchemy import text
+
+    app_url = os.getenv("NEXORA_APP_DATABASE_URL")
+    if not app_url:
+        pytest.skip("PostgreSQL runtime-role integration environment is not configured")
+
+    engine = build_engine(Settings(app_env="test", database_url=app_url))
+    control_plane_tables = (
+        "applications",
+        "identities",
+        "memberships",
+        "roles",
+        "permissions",
+        "membership_roles",
+        "role_permissions",
+    )
+    try:
+        with engine.connect() as connection:
+            for table_name in control_plane_tables:
+                relation = f"public.{table_name}"
+                assert connection.execute(
+                    text("SELECT to_regclass(:relation)"), {"relation": relation}
+                ).scalar_one() is not None
+
+                privileges = connection.execute(
+                    text(
+                        """
+                        SELECT
+                            has_table_privilege(current_user, :relation, 'SELECT') AS can_select,
+                            has_table_privilege(current_user, :relation, 'INSERT') AS can_insert,
+                            has_table_privilege(current_user, :relation, 'UPDATE') AS can_update,
+                            has_table_privilege(current_user, :relation, 'DELETE') AS can_delete,
+                            has_table_privilege(current_user, :relation, 'TRUNCATE') AS can_truncate
+                        """
+                    ),
+                    {"relation": relation},
+                ).mappings().one()
+                assert privileges["can_select"] is True, table_name
+                assert privileges["can_insert"] is False, table_name
+                assert privileges["can_update"] is False, table_name
+                assert privileges["can_delete"] is False, table_name
+                assert privileges["can_truncate"] is False, table_name
+
+            # The current CI contract intentionally permits registry writes and
+            # server-generated audit inserts, but audit history remains immutable.
+            module_privileges = connection.execute(
+                text(
+                    """
+                    SELECT
+                        has_table_privilege(current_user, 'public.application_modules', 'INSERT') AS can_insert,
+                        has_table_privilege(current_user, 'public.application_modules', 'UPDATE') AS can_update,
+                        has_table_privilege(current_user, 'public.application_modules', 'DELETE') AS can_delete
+                    """
+                )
+            ).mappings().one()
+            assert all(module_privileges.values())
+
+            audit_privileges = connection.execute(
+                text(
+                    """
+                    SELECT
+                        has_table_privilege(current_user, 'public.audit_events', 'INSERT') AS can_insert,
+                        has_table_privilege(current_user, 'public.audit_events', 'UPDATE') AS can_update,
+                        has_table_privilege(current_user, 'public.audit_events', 'DELETE') AS can_delete,
+                        has_table_privilege(current_user, 'public.audit_events', 'TRUNCATE') AS can_truncate
+                    """
+                )
+            ).mappings().one()
+            assert audit_privileges["can_insert"] is True
+            assert audit_privileges["can_update"] is False
+            assert audit_privileges["can_delete"] is False
+            assert audit_privileges["can_truncate"] is False
+    finally:
+        engine.dispose()
