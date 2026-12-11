@@ -1,0 +1,79 @@
+import os
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import sessionmaker
+
+from app.auth.oidc import AuthenticatedPrincipal
+from app.config import Settings
+from app.db.models import (
+    Application,
+    ApplicationModule,
+    Identity,
+    Membership,
+    MembershipRole,
+    Permission,
+    Role,
+    RolePermission,
+)
+from app.db.session import build_engine
+from app.repositories.application_modules import (
+    AccessDeniedError,
+    ApplicationScopedModuleRepository,
+)
+
+
+def test_postgresql_row_level_security_enforces_application_scope():
+    admin_url = os.getenv("NEXORA_ADMIN_DATABASE_URL")
+    app_url = os.getenv("NEXORA_APP_DATABASE_URL")
+    if not admin_url or not app_url:
+        pytest.skip("PostgreSQL RLS integration environment is not configured")
+
+    admin_engine = build_engine(Settings(app_env="test", database_url=admin_url))
+    admin_factory = sessionmaker(bind=admin_engine, autoflush=False, expire_on_commit=False)
+    principal = AuthenticatedPrincipal("https://issuer.integration.test", "rls-integration-user")
+
+    try:
+        with admin_factory() as admin:
+            app_a = Application(slug="rls-beautizy", name="RLS BEAUTIZY")
+            app_b = Application(slug="rls-medizy", name="RLS MEDIZY")
+            identity = Identity(issuer=principal.issuer, subject=principal.subject)
+            role = Role(code="rls_registry_reader")
+            permission = Permission(code="registry:read")
+            admin.add_all([app_a, app_b, identity, role, permission])
+            admin.flush()
+            membership = Membership(identity_id=identity.id, application_id=app_a.id)
+            admin.add(membership)
+            admin.flush()
+            admin.add_all([
+                MembershipRole(membership_id=membership.id, role_id=role.id),
+                RolePermission(role_id=role.id, permission_id=permission.id),
+                ApplicationModule(application_id=app_a.id, module_key="alpha", display_name="Alpha"),
+                ApplicationModule(application_id=app_b.id, module_key="beta", display_name="Beta"),
+            ])
+            admin.commit()
+
+        app_engine = build_engine(Settings(app_env="test", database_url=app_url))
+        app_factory = sessionmaker(bind=app_engine, autoflush=False, expire_on_commit=False)
+        try:
+            with app_factory() as session:
+                # The restricted database role sees no rows without a transaction-local scope.
+                assert session.scalars(select(ApplicationModule)).all() == []
+                repository = ApplicationScopedModuleRepository(session)
+                modules = repository.list_modules(principal, "rls-beautizy")
+                assert [module.module_key for module in modules] == ["alpha"]
+                with pytest.raises(AccessDeniedError):
+                    repository.list_modules(principal, "rls-medizy")
+                created = repository.create_module(
+                    principal, "rls-beautizy", "gamma", "Gamma"
+                )
+                assert created.module_key == "gamma"
+                session.commit()
+
+            with app_factory() as session:
+                # SET LOCAL scope is reset at transaction end.
+                assert session.scalars(select(ApplicationModule)).all() == []
+        finally:
+            app_engine.dispose()
+    finally:
+        admin_engine.dispose()
