@@ -70,6 +70,7 @@ assert_query "SELECT count(*) FROM applications WHERE slug='restore-rehearsal'" 
 assert_query "SELECT count(*) FROM application_modules WHERE module_key='backup-probe' AND config_json->>'probe'='preserved'" "1"
 assert_query "SELECT count(*) FROM audit_events WHERE action='restore.probe' AND metadata_json->>'probe'='true'" "1"
 assert_query "SELECT count(*) FROM pg_class WHERE relname IN ('application_modules','audit_events') AND relrowsecurity AND relforcerowsecurity" "2"
+assert_query "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND ((tablename='application_modules' AND policyname='application_modules_app_scope') OR (tablename='audit_events' AND policyname='audit_events_app_scope')) AND cmd='ALL' AND qual LIKE '%app.current_application_id%' AND with_check LIKE '%app.current_application_id%'" "2"
 assert_query "SELECT count(*) FROM pg_trigger WHERE tgrelid='audit_events'::regclass AND NOT tgisinternal AND tgname IN ('audit_events_no_update','audit_events_no_delete')" "2"
 
 echo "PostgreSQL migration + custom-format backup/restore rehearsal passed."
