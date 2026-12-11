@@ -6,6 +6,7 @@ import type {
   CreateDemoUserInput,
   CreateIntegrationInput,
   CreateModuleInput,
+  CoreContext,
 } from './contracts/kernelApi';
 import { getDirection, TRANSLATIONS } from './i18n/translations';
 import { ApplicationsSection } from './sections/ApplicationsSection';
@@ -31,6 +32,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [simulatedError, setSimulatedError] = useState(false);
+  const [coreContext, setCoreContext] = useState<CoreContext | null>(null);
+  const [coreContextError, setCoreContextError] = useState<string | null>(null);
 
   const [registerAppModalOpen, setRegisterAppModalOpen] = useState(false);
   const [inspectedApp, setInspectedApp] = useState<RegisteredApplication | null>(null);
@@ -56,6 +59,21 @@ export default function App() {
 
   useEffect(() => {
     void loadSnapshot();
+    const loadCoreContext = kernelService.getCoreContext;
+    if (loadCoreContext) {
+      void loadCoreContext.call(kernelService).then((result) => {
+        if (result.ok && result.data) {
+          setCoreContext(result.data);
+          setCoreContextError(null);
+        } else {
+          setCoreContext(null);
+          setCoreContextError(result.error?.code ?? 'SERVER_ERROR');
+        }
+      }).catch(() => {
+        setCoreContext(null);
+        setCoreContextError('NETWORK_ERROR');
+      });
+    }
   }, [loadSnapshot]);
 
   const language: LanguageCode = snapshot?.settings.language ?? 'fr';
@@ -179,6 +197,29 @@ export default function App() {
       showDemoBanner={snapshot?.settings.showDemoWatermarkNotice ?? true}
       t={t}
     >
+      {coreContext && (
+        <section aria-label={t.common.coreContextTitle} className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
+          <h2 className="font-semibold text-slate-900">{t.common.coreContextTitle}</h2>
+          <p className="mt-1 text-slate-600">
+            {t.common.coreContextContract}: {coreContext.contract_version}
+          </p>
+          <p className="mt-1 text-slate-700">
+            {t.common.coreContextIdentity}: {coreContext.identity.registered
+              ? coreContext.identity.active ? t.common.coreContextRegistered : t.common.coreContextInactive
+              : t.common.coreContextUnregistered}
+          </p>
+          <p className="mt-1 text-slate-700">
+            {t.common.coreContextApplications}: {coreContext.applications.length > 0
+              ? coreContext.applications.map((application) => application.name).join(', ')
+              : t.common.coreContextNoApplications}
+          </p>
+        </section>
+      )}
+      {coreContextError && (
+        <p role="status" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          {t.common.coreContextUnavailable}: {translateApiError(coreContextError, coreContextError)}
+        </p>
+      )}
       {simulatedError ? (
         <ErrorBanner
           title={t.common.simulatedErrorTitle}
