@@ -130,3 +130,43 @@ def test_current_identity_rejects_non_bearer_authorization_scheme(tmp_path):
     assert response.headers["WWW-Authenticate"] == "Bearer"
     assert response.json()["detail"] == "Bearer access token required"
     app_client.close()
+
+
+def test_valid_request_id_is_preserved_exactly():
+    request_id = "client.trace_2026-12-12"
+    response = client().get("/health/live", headers={"X-Request-ID": request_id})
+    assert response.status_code == 200
+    assert response.headers["X-Request-ID"] == request_id
+
+
+def test_unhandled_exception_returns_generic_error_and_safe_request_id(tmp_path):
+    application = create_app(
+        Settings(
+            app_env="test",
+            database_url=f"sqlite:///{(tmp_path / 'middleware-error.sqlite').as_posix()}",
+        )
+    )
+
+    def fail_with_sensitive_detail():
+        raise RuntimeError("internal database password must not be disclosed")
+
+    application.add_api_route("/test/unhandled", fail_with_sensitive_detail, methods=["GET"])
+    app_client = TestClient(application, raise_server_exceptions=False)
+    try:
+        request_id = "middleware-error-42"
+        response = app_client.get("/test/unhandled", headers={"X-Request-ID": request_id})
+        assert response.status_code == 500
+        assert response.headers["X-Request-ID"] == request_id
+        assert response.headers["Cache-Control"] == "no-store"
+        assert response.json() == {
+            "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "An unexpected error occurred.",
+                "request_id": request_id,
+            }
+        }
+        assert "password" not in response.text
+        assert "database" not in response.text
+    finally:
+        app_client.close()
+        application.state.engine.dispose()
