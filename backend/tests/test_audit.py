@@ -33,6 +33,7 @@ def test_audit_metadata_rejects_untyped_or_unbounded_values():
         "approval_reference": "approval\nwith-newline",
     })
     assert safe == {"changed_fields": ["display_name", "is_enabled"]}
+    assert sanitize_audit_metadata(["unexpected", "container"]) == {}
 
 
 def test_audit_metadata_accepts_bounded_governance_references():
@@ -118,6 +119,10 @@ def test_audit_events_are_append_only_in_sqlite(tmp_path):
         ("module.created", "x" * 101, "module-123", "valid-application-id"),
         ("module.created", "application_module", "x" * 121, "valid-application-id"),
         ("module.created", "application_module", "module-123", "x" * 37),
+        ([], "application_module", "module-123", "valid-application-id"),
+        ("module.created", 123, "module-123", "valid-application-id"),
+        ("module.created", "application_module", None, "valid-application-id"),
+        ("module.created", "application_module", "module-123", []),
     ],
 )
 def test_audit_repository_rejects_unapproved_actions_and_unbounded_identifiers(
@@ -140,6 +145,37 @@ def test_audit_repository_rejects_unapproved_actions_and_unbounded_identifiers(
                     action=action,
                     resource_type=resource_type,
                     resource_id=resource_id,
+                )
+            assert session.scalar(select(AuditEvent.id)) is None
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("issuer", "subject"),
+    [("", "audit-actor"), ("https://issuer.example", ""), ("x" * 501, "audit-actor"), ("https://issuer.example", "x" * 256)],
+)
+def test_audit_repository_rejects_invalid_actor_identity_bounds(tmp_path, issuer, subject):
+    database = tmp_path / "audit-actor-validation.sqlite"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database.as_posix()}")
+    command.upgrade(config, "head")
+
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    factory = build_session_factory(engine)
+    try:
+        with factory() as session:
+            application = Application(slug="audit-actor-validation", name="Audit Actor Validation")
+            session.add(application)
+            session.flush()
+            principal = AuthenticatedPrincipal(issuer, subject)
+            with pytest.raises(ValueError, match="Invalid audit actor identity"):
+                AuditEventRepository(session).append(
+                    principal=principal,
+                    application_id=application.id,
+                    action="module.created",
+                    resource_type="application_module",
+                    resource_id="module-123",
                 )
             assert session.scalar(select(AuditEvent.id)) is None
     finally:
