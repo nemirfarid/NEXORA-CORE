@@ -1,12 +1,13 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.authorization import has_permission
 from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
-from app.db.models import Application, Identity, Membership
+from app.db.models import Application, ApplicationModule, Identity, Membership
 from app.db.session import get_db_session
 
 router = APIRouter(prefix="/core", tags=["core context"])
@@ -17,7 +18,7 @@ def read_core_context(
     principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
     session: Annotated[Session, Depends(get_db_session)],
 ):
-    """Return only the caller's registered CORE identity and active app memberships.
+    """Return the caller's identity and active memberships, with permission-gated registry counts.
 
     This endpoint never provisions identities, grants roles, or reads application
     business data. An authenticated but unprovisioned subject receives an empty
@@ -39,7 +40,7 @@ def read_core_context(
         }
 
     memberships = session.execute(
-        select(Application.slug, Application.name)
+        select(Application.id, Application.slug, Application.name)
         .join(Membership, Membership.application_id == Application.id)
         .where(
             Membership.identity_id == identity.id,
@@ -49,12 +50,25 @@ def read_core_context(
         .order_by(Application.slug)
     ).all() if identity.is_active else []
 
+    applications = []
+    for application_id, slug, name in memberships:
+        module_count = None
+        if has_permission(session, principal, slug, "registry:read"):
+            module_count = session.scalar(
+                select(func.count(ApplicationModule.id)).where(
+                    ApplicationModule.application_id == application_id
+                )
+            )
+        applications.append({
+            "slug": slug,
+            "name": name,
+            "membership_active": True,
+            "module_count": module_count,
+        })
+
     return {
         "contract_version": "nexora.core.context.v1",
         "principal": {"issuer": principal.issuer, "subject": principal.subject},
         "identity": {"registered": True, "active": identity.is_active},
-        "applications": [
-            {"slug": slug, "name": name, "membership_active": True}
-            for slug, name in memberships
-        ],
+        "applications": applications,
     }
