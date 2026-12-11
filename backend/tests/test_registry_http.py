@@ -216,6 +216,10 @@ def test_registry_http_denies_requests_immediately_after_membership_revocation(t
         denied = client.get(base)
         assert denied.status_code == 403
         assert denied.json()["detail"] == "Permission denied"
+
+        # Denied requests must not bypass application-scoped audit RLS.
+        with application.state.session_factory() as session:
+            assert session.scalar(select(AuditEvent.id)) is None
     finally:
         client.close()
         application.state.engine.dispose()
