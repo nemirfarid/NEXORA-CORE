@@ -49,9 +49,9 @@ Acceptance: authentication and permission primitives are implemented and unit-te
 - [ ] Test export isolation.
 - [x] Implement authenticated HTTP registry CRUD routes with server-derived application scope and no business payload fields.
 - [x] Add request validation: strict fields, 16 KiB config limit, six-level nesting limit, credential-like key rejection and empty/null PATCH rejection.
-- [x] Add HTTP tests for CRUD, authentication, validation, duplicate conflicts and cross-app IDOR attempts (execution evidence pending).
+- [x] Add HTTP tests for CRUD, authentication, validation, duplicate conflicts and cross-app IDOR attempts. **Validated in GitHub Actions run 48820261524: 45 backend tests passed.**
 
-Acceptance: repository-level isolation proof is green (39 CI tests, including live PostgreSQL RLS for the module registry and audit log with a restricted non-owner role). Lot 4 remains open for export tests, successful HTTP integration-test execution and equivalent controls on future app-owned tables.
+Acceptance: repository-level isolation proof is green (39 CI tests, including live PostgreSQL RLS for the module registry and audit log with a restricted non-owner role). Lot 4 remains open for export tests and equivalent controls on future app-owned tables.
 
 ## Lot 5 — Governance and audit
 - [x] Generate server-side audit events in the same transaction as successful registry writes.
@@ -95,6 +95,6 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. PostgreSQL RLS is enabled and forced on `application_modules` and `audit_events`, verified using a restricted non-owner database role in CI. See `docs/MODELE_ISOLATION_V0.3.md`.
 - Lot 5 audit foundation: successful module writes create append-only events; SQLite/PostgreSQL triggers reject updates and deletes; metadata is allowlisted. See `docs/AUDIT_GOVERNANCE_V0.4.md`.
 - Lot 6 frontend foundation: demo/API service selection, typed HTTP adapter, injected in-memory token provider and localized error states. Frontend TypeScript and Vite build pass in CI. API mode remains opt-in because OIDC browser bootstrap and full API routes are pending; see `docs/ADAPTATEUR_FRONTEND_V0.5.md`.
-- HTTP registry CRUD is implemented under `/api/v1/applications/{application_slug}/modules`; strict request validation and credential-like config-key rejection are in place. Tests are authored but still require a successful CI run. See `docs/API_REGISTRY_V0.3.md`.
+- HTTP registry CRUD is implemented under `/api/v1/applications/{application_slug}/modules`; strict request validation and credential-like config-key rejection are in place. GitHub Actions run `48820261524` passed: 45 backend tests, PostgreSQL migrations/RLS setup, frontend type-check and Vite build. See `docs/API_REGISTRY_V0.3.md`.
 - The frontend demo `KernelSnapshot` is not yet a server DTO; the API snapshot route is deliberately withheld rather than returning fabricated users, roles, alerts or settings.
 - No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
