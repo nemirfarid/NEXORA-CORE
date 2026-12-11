@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"])
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     database_url: str = "sqlite:///./nexora_core.db"
+    oidc_issuer: str | None = None
+    oidc_audience: str | None = None
+    oidc_jwks_url: str | None = None
 
     @field_validator("database_url")
     @classmethod
@@ -62,7 +65,7 @@ class Settings(BaseSettings):
         return cleaned
 
     @model_validator(mode="after")
-    def validate_production_configuration(self):
+    def validate_security_configuration(self):
         if self.app_env == "production":
             if not self.database_url.startswith("postgresql+psycopg://"):
                 raise ValueError("Production requires a PostgreSQL DATABASE_URL")
@@ -70,6 +73,23 @@ class Settings(BaseSettings):
                 parsed = urlsplit(origin)
                 if parsed.scheme != "https" or parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
                     raise ValueError("Production CORS origins must use HTTPS and must not point to localhost")
+
+        oidc_values = (self.oidc_issuer, self.oidc_audience, self.oidc_jwks_url)
+        if any(oidc_values) and not all(oidc_values):
+            raise ValueError("OIDC_ISSUER, OIDC_AUDIENCE and OIDC_JWKS_URL must be configured together")
+        if self.app_env == "production" and not all(oidc_values):
+            raise ValueError("Production requires complete OIDC configuration")
+
+        if all(oidc_values):
+            issuer = urlsplit(self.oidc_issuer or "")
+            jwks = urlsplit(self.oidc_jwks_url or "")
+            for parsed in (issuer, jwks):
+                if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+                    raise ValueError("OIDC issuer and JWKS URLs must be absolute HTTPS URLs")
+                if parsed.query or parsed.fragment:
+                    raise ValueError("OIDC issuer and JWKS URLs must not contain query or fragment components")
+            if not (self.oidc_audience or "").strip():
+                raise ValueError("OIDC_AUDIENCE must not be empty")
         return self
 
 
