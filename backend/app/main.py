@@ -6,8 +6,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from app.config import Settings, get_settings
+from app.db.session import build_engine, build_session_factory
 
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 logger = logging.getLogger("nexora.api")
@@ -15,14 +17,16 @@ logger = logging.getLogger("nexora.api")
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or get_settings()
+    engine = build_engine(config)
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI):
+    async def lifespan(application: FastAPI):
         logging.basicConfig(
             level=getattr(logging, config.log_level),
             format="%(asctime)s %(levelname)s %(name)s %(message)s",
         )
         yield
+        engine.dispose()
 
     application = FastAPI(
         title=config.app_name,
@@ -32,6 +36,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if config.app_env != "production" else None,
         lifespan=lifespan,
     )
+    application.state.engine = engine
+    application.state.session_factory = build_session_factory(engine)
 
     application.add_middleware(
         CORSMiddleware,
@@ -73,9 +79,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok", "service": "nexora-core-api"}
 
     @application.get("/health/ready", tags=["health"])
-    async def readiness():
-        # Database and identity-provider checks are added with their respective lots.
-        return {"status": "ready", "checks": {"configuration": "ok"}}
+    def readiness():
+        try:
+            with engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+        except Exception:
+            logger.exception("Database readiness check failed")
+            return JSONResponse(
+                status_code=503,
+                content={"status": "not_ready", "checks": {"database": "error"}},
+            )
+        return {"status": "ready", "checks": {"database": "ok"}}
 
     @application.get(f"{config.api_v1_prefix}/health", tags=["health"])
     async def versioned_health():
