@@ -83,9 +83,15 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["permission_id"], ["permissions.id"], ondelete="CASCADE", name="fk_role_permissions_permission_id_permissions"),
         sa.PrimaryKeyConstraint("role_id", "permission_id", name="pk_role_permissions"),
     )
+    op.create_index("ix_memberships_application_id", "memberships", ["application_id"])
+    op.create_index("ix_membership_roles_role_id", "membership_roles", ["role_id"])
+    op.create_index("ix_role_permissions_permission_id", "role_permissions", ["permission_id"])
 
 
 def downgrade() -> None:
+    op.drop_index("ix_role_permissions_permission_id", table_name="role_permissions")
+    op.drop_index("ix_membership_roles_role_id", table_name="membership_roles")
+    op.drop_index("ix_memberships_application_id", table_name="memberships")
     op.drop_table("role_permissions")
     op.drop_table("membership_roles")
     op.drop_table("memberships")
