@@ -41,6 +41,15 @@ export interface TranslationDictionary {
     simulatedErrorBody: string;
     apiConnectionErrorTitle: string;
     retry: string;
+    coreContextTitle: string;
+    coreContextContract: string;
+    coreContextIdentity: string;
+    coreContextRegistered: string;
+    coreContextUnregistered: string;
+    coreContextInactive: string;
+    coreContextApplications: string;
+    coreContextNoApplications: string;
+    coreContextUnavailable: string;
   };
   dashboard: {
     title: string;
@@ -221,6 +230,15 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
         'Démonstration de gestion d’incident : le noyau a interrompu la requête locale sans compromettre l’isolation des applications.',
       apiConnectionErrorTitle: 'Connexion au noyau impossible',
       retry: 'Réessayer',
+      coreContextTitle: 'Contexte authentifié du noyau',
+      coreContextContract: 'Contrat',
+      coreContextIdentity: 'Identité',
+      coreContextRegistered: 'Enregistrée et active',
+      coreContextUnregistered: 'Non provisionnée dans CORE',
+      coreContextInactive: 'Enregistrée mais inactive',
+      coreContextApplications: 'Applications autorisées',
+      coreContextNoApplications: 'Aucune appartenance active',
+      coreContextUnavailable: 'Contexte CORE indisponible',
     },
     dashboard: {
       title: 'Tableau de bord central',
@@ -447,6 +465,15 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
         'Error handling demonstration: the kernel halted the local request while preserving strict application isolation.',
       apiConnectionErrorTitle: 'Cannot connect to NEXORA CORE',
       retry: 'Retry',
+      coreContextTitle: 'Authenticated core context',
+      coreContextContract: 'Contract',
+      coreContextIdentity: 'Identity',
+      coreContextRegistered: 'Registered and active',
+      coreContextUnregistered: 'Not provisioned in CORE',
+      coreContextInactive: 'Registered but inactive',
+      coreContextApplications: 'Authorized applications',
+      coreContextNoApplications: 'No active memberships',
+      coreContextUnavailable: 'CORE context unavailable',
     },
     dashboard: {
       title: 'Central Dashboard',
@@ -672,6 +699,15 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
         'عرض لمعالجة الأخطاء: أوقفت النواة الطلب المحلي مع الحفاظ الكامل على عزل التطبيقات.',
       apiConnectionErrorTitle: 'تعذر الاتصال بنواة NEXORA',
       retry: 'إعادة المحاولة',
+      coreContextTitle: 'سياق النواة الموثّق',
+      coreContextContract: 'العقد',
+      coreContextIdentity: 'الهوية',
+      coreContextRegistered: 'مسجلة ونشطة',
+      coreContextUnregistered: 'غير مهيأة في النواة',
+      coreContextInactive: 'مسجلة لكنها غير نشطة',
+      coreContextApplications: 'التطبيقات المصرح بها',
+      coreContextNoApplications: 'لا توجد عضويات نشطة',
+      coreContextUnavailable: 'سياق النواة غير متاح',
     },
     dashboard: {
       title: 'لوحة التحكم المركزية',
