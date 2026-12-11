@@ -111,3 +111,22 @@ def test_current_identity_returns_401_for_invalid_access_token(monkeypatch, tmp_
     assert response.headers["WWW-Authenticate"] == "Bearer"
     assert response.json()["detail"] == "Invalid access token"
     app_client.close()
+
+
+def test_current_identity_rejects_non_bearer_authorization_scheme(tmp_path):
+    app_client = TestClient(
+        create_app(
+            Settings(
+                app_env="test",
+                database_url=f"sqlite:///{(tmp_path / 'non-bearer.sqlite').as_posix()}",
+            )
+        )
+    )
+    response = app_client.get(
+        "/api/v1/me",
+        headers={"Authorization": "Basic dXNlcjpwYXNzd29yZA=="},
+    )
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    assert response.json()["detail"] == "Bearer access token required"
+    app_client.close()
