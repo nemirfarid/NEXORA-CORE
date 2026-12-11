@@ -212,7 +212,7 @@ def test_decode_access_token_rejects_non_rs256_algorithm(monkeypatch):
             "iat": now,
             "exp": now + 300,
         },
-        "not-a-rsa-key",
+        "not-a-valid-rsa-key-material-with-32-bytes-minimum",
         algorithm="HS256",
     )
 
