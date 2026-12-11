@@ -128,3 +128,66 @@ def test_membership_role_is_scoped_to_one_application(tmp_path):
                 assert exc.status_code == 403
     finally:
         engine.dispose()
+
+
+def test_permission_revocation_takes_effect_immediately(tmp_path):
+    from app.auth.authorization import has_permission
+    from app.auth.oidc import AuthenticatedPrincipal
+
+    database = tmp_path / "revocation.sqlite"
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    Base.metadata.create_all(engine)
+    factory = build_session_factory(engine)
+    principal = AuthenticatedPrincipal("https://issuer.example", "revocation-user")
+    try:
+        with factory() as session:
+            identity = Identity(issuer=principal.issuer, subject=principal.subject)
+            application = Application(slug="beautizy", name="BEAUTIZY")
+            permission = Permission(code="registry:read")
+            role = Role(code="registry_reader")
+            session.add_all([identity, application, permission, role])
+            session.flush()
+            membership = Membership(identity_id=identity.id, application_id=application.id)
+            session.add(membership)
+            session.flush()
+            assignment = MembershipRole(membership_id=membership.id, role_id=role.id)
+            grant = RolePermission(role_id=role.id, permission_id=permission.id)
+            session.add_all([assignment, grant])
+            session.commit()
+
+            def allowed() -> bool:
+                return has_permission(session, principal, "beautizy", "registry:read")
+
+            assert allowed() is True
+
+            # Removing the role-to-permission grant revokes access immediately.
+            session.delete(grant)
+            session.flush()
+            assert allowed() is False
+
+            # Restoring the grant but removing the user's role assignment also denies access.
+            session.add(RolePermission(role_id=role.id, permission_id=permission.id))
+            session.flush()
+            session.delete(assignment)
+            session.flush()
+            assert allowed() is False
+
+            # An inactive membership cannot retain permissions, even with its role restored.
+            session.add(MembershipRole(membership_id=membership.id, role_id=role.id))
+            session.flush()
+            membership.is_active = False
+            session.flush()
+            assert allowed() is False
+
+            # Reactivation does not bypass identity-level or application-level suspension.
+            membership.is_active = True
+            identity.is_active = False
+            session.flush()
+            assert allowed() is False
+            identity.is_active = True
+            application.is_enabled = False
+            session.flush()
+            assert allowed() is False
+    finally:
+        engine.dispose()
+
