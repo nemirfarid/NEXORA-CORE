@@ -199,3 +199,24 @@ def test_registry_http_rejects_credential_like_config_keys(tmp_path):
     finally:
         client.close()
         application.state.engine.dispose()
+
+
+def test_registry_http_denies_requests_immediately_after_membership_revocation(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        assert client.get(base).status_code == 200
+
+        with application.state.session_factory() as session:
+            membership = session.scalar(select(Membership))
+            assert membership is not None
+            membership.is_active = False
+            session.commit()
+
+        denied = client.get(base)
+        assert denied.status_code == 403
+        assert denied.json()["detail"] == "Permission denied"
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
