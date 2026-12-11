@@ -38,7 +38,8 @@ def build_client(tmp_path):
         reader = Role(code="registry_reader")
         manage = Permission(code="registry:manage")
         read = Permission(code="registry:read")
-        session.add_all([identity, beautizy, medizy, manager, reader, manage, read])
+        audit_read = Permission(code="audit:read")
+        session.add_all([identity, beautizy, medizy, manager, reader, manage, read, audit_read])
         session.flush()
         membership = Membership(identity_id=identity.id, application_id=beautizy.id)
         session.add(membership)
@@ -48,6 +49,7 @@ def build_client(tmp_path):
             MembershipRole(membership_id=membership.id, role_id=reader.id),
             RolePermission(role_id=manager.id, permission_id=manage.id),
             RolePermission(role_id=reader.id, permission_id=read.id),
+            RolePermission(role_id=reader.id, permission_id=audit_read.id),
         ])
         session.commit()
 
@@ -331,6 +333,74 @@ def test_core_registry_read_returns_empty_for_unregistered_or_inactive_identity(
             "contract_version": "nexora.core.registry.v1",
             "applications": [],
         }
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+
+def test_core_audit_read_is_permission_and_application_scoped(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        created = client.post(base, json={
+            "module_key": "audit-target",
+            "display_name": "Audit target",
+        })
+        assert created.status_code == 201
+
+        with application.state.session_factory() as session:
+            medizy = session.scalar(select(Application).where(Application.slug == "medizy"))
+            assert medizy is not None
+            session.add(AuditEvent(
+                application_id=medizy.id,
+                actor_issuer=PRINCIPAL.issuer,
+                actor_subject=PRINCIPAL.subject,
+                action="module.created",
+                resource_type="application_module",
+                resource_id="medizy-private-module",
+                outcome="success",
+                metadata_json={"module_key": "private"},
+            ))
+            session.commit()
+
+        response = client.get("/api/v1/core/audit-events", params={
+            "application_slug": "beautizy",
+            "limit": 10,
+        })
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["contract_version"] == "nexora.core.audit.v1"
+        assert payload["application_slug"] == "beautizy"
+        assert len(payload["events"]) == 1
+        event = payload["events"][0]
+        assert event["action"] == "module.created"
+        assert event["actor_subject"] == PRINCIPAL.subject
+        assert event["metadata"] == {"module_key": "audit-target", "changed_fields": ["module_key", "display_name"]}
+        assert "actor_issuer" not in event
+        assert "medizy-private-module" not in str(payload)
+
+        denied = client.get("/api/v1/core/audit-events", params={
+            "application_slug": "medizy",
+        })
+        assert denied.status_code == 403
+
+        assert client.get("/api/v1/core/audit-events", params={
+            "application_slug": "beautizy", "limit": 101,
+        }).status_code == 422
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_core_audit_read_requires_authentication(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        application.dependency_overrides.pop(get_current_principal)
+        response = client.get("/api/v1/core/audit-events", params={
+            "application_slug": "beautizy",
+        })
+        assert response.status_code == 401
     finally:
         client.close()
         application.state.engine.dispose()
