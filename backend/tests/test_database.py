@@ -93,3 +93,77 @@ def test_unique_identity_and_foreign_key_constraints_are_enforced(tmp_path):
             session.rollback()
     finally:
         engine.dispose()
+
+
+def test_alembic_forward_migrations_preserve_existing_authorization_data(tmp_path):
+    """Later schema migrations must preserve rows created by the prior revision."""
+    from sqlalchemy import text
+
+    database = tmp_path / "historical-data.sqlite"
+    database_url = f"sqlite:///{database.as_posix()}"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", database_url)
+
+    # Stop at the last revision before modules and audit tables are introduced.
+    command.upgrade(config, "0002_identity_authz")
+    engine = build_engine(Settings(app_env="test", database_url=database_url))
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text("INSERT INTO applications (id, slug, name) VALUES (:id, :slug, :name)"),
+                {"id": "app-historical-1", "slug": "beautizy", "name": "BEAUTIZY"},
+            )
+            connection.execute(
+                text("INSERT INTO identities (id, issuer, subject) VALUES (:id, :issuer, :subject)"),
+                {"id": "identity-historical-1", "issuer": "https://issuer.example", "subject": "subject-historical-1"},
+            )
+            connection.execute(
+                text("INSERT INTO roles (id, code, description) VALUES (:id, :code, :description)"),
+                {"id": "role-historical-1", "code": "historical_reader", "description": "Synthetic migration fixture"},
+            )
+            connection.execute(
+                text("INSERT INTO permissions (id, code, description) VALUES (:id, :code, :description)"),
+                {"id": "permission-historical-1", "code": "historical:read", "description": "Synthetic migration fixture"},
+            )
+            connection.execute(
+                text("INSERT INTO memberships (id, identity_id, application_id) VALUES (:id, :identity_id, :application_id)"),
+                {"id": "membership-historical-1", "identity_id": "identity-historical-1", "application_id": "app-historical-1"},
+            )
+            connection.execute(
+                text("INSERT INTO membership_roles (membership_id, role_id) VALUES (:membership_id, :role_id)"),
+                {"membership_id": "membership-historical-1", "role_id": "role-historical-1"},
+            )
+            connection.execute(
+                text("INSERT INTO role_permissions (role_id, permission_id) VALUES (:role_id, :permission_id)"),
+                {"role_id": "role-historical-1", "permission_id": "permission-historical-1"},
+            )
+
+        # Reopen the same disposable database and apply only forward migrations.
+        command.upgrade(config, "head")
+        with engine.connect() as connection:
+            expected_rows = {
+                "applications": ("app-historical-1", "BEAUTIZY"),
+                "identities": ("identity-historical-1", "subject-historical-1"),
+                "roles": ("role-historical-1", "historical_reader"),
+                "permissions": ("permission-historical-1", "historical:read"),
+                "memberships": ("membership-historical-1", "app-historical-1"),
+            }
+            for table, (row_id, expected_value) in expected_rows.items():
+                column = "name" if table == "applications" else (
+                    "subject" if table == "identities" else (
+                        "code" if table in {"roles", "permissions"} else "application_id"
+                    )
+                )
+                id_column = "id" if table != "memberships" else "id"
+                actual = connection.execute(
+                    text(f"SELECT {column} FROM {table} WHERE {id_column} = :row_id"),
+                    {"row_id": row_id},
+                ).scalar_one()
+                assert actual == expected_value
+
+            assert connection.execute(text("SELECT count(*) FROM membership_roles")).scalar_one() == 1
+            assert connection.execute(text("SELECT count(*) FROM role_permissions")).scalar_one() == 1
+            assert connection.execute(text("SELECT count(*) FROM application_modules")).scalar_one() == 0
+            assert connection.execute(text("SELECT count(*) FROM audit_events")).scalar_one() == 0
+    finally:
+        engine.dispose()
