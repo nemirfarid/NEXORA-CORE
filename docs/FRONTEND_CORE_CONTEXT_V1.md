@@ -28,3 +28,12 @@ The demo dashboard's health and isolation labels explicitly identify themselves 
 ## Validation
 
 TypeScript/Vite CI is running for the commit that introduced this integration. Do not treat the frontend change as validated until that run completes successfully.
+
+
+## CORE registry read v1
+
+The backend exposes authenticated `GET /api/v1/core/registry` as a minimal read-only registry DTO. It returns only applications for which the caller has an active membership and the `registry:read` permission. Each returned application includes only its UUID, slug, name, module count, and module identifiers/keys/display names/enabled flags/creation timestamps. Module `config_json` is intentionally excluded.
+
+For PostgreSQL, the endpoint sets the transaction-local application scope before each module query, preserving the existing RLS boundary. Applications without registry-read permission are omitted rather than exposed as empty or partially visible records. An inactive or unprovisioned identity receives an empty registry response.
+
+The frontend HTTP adapter now calls this endpoint and renders the server registry separately from the legacy demo snapshot in API mode. It does not coerce this DTO into the demo `RegisteredApplication` or `RegisteredModule` types. The remaining legacy sections remain unavailable in API mode until their own server contracts exist.
