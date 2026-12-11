@@ -1,13 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.auth.authorization import has_permission
 from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
-from app.db.models import Application, ApplicationModule, Identity, Membership
+from app.db.models import Application, ApplicationModule, AuditEvent, Identity, Membership
 from app.db.session import get_db_session
 
 router = APIRouter(prefix="/core", tags=["core context"])
@@ -154,4 +154,57 @@ def read_core_registry(
     return {
         "contract_version": "nexora.core.registry.v1",
         "applications": applications,
+    }
+
+
+@router.get("/audit-events")
+def read_core_audit_events(
+    application_slug: Annotated[str, Query(min_length=2, max_length=80, pattern=r"^[a-z][a-z0-9-]*$")],
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+):
+    """Read a bounded, application-scoped audit stream for authorized members."""
+    if not has_permission(session, principal, application_slug, "audit:read"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+
+    application_id = session.scalar(
+        select(Application.id).where(
+            Application.slug == application_slug,
+            Application.is_enabled.is_(True),
+        )
+    )
+    if application_id is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    if session.get_bind().dialect.name == "postgresql":
+        session.execute(
+            text("SELECT set_config('app.current_application_id', :application_id, true)"),
+            {"application_id": application_id},
+        )
+
+    events = session.execute(
+        select(AuditEvent)
+        .where(AuditEvent.application_id == application_id)
+        .order_by(AuditEvent.occurred_at.desc(), AuditEvent.id.desc())
+        .limit(limit)
+    ).scalars().all()
+
+    return {
+        "contract_version": "nexora.core.audit.v1",
+        "application_slug": application_slug,
+        "events": [
+            {
+                "id": event.id,
+                "action": event.action,
+                "resource_type": event.resource_type,
+                "resource_id": event.resource_id,
+                "outcome": event.outcome,
+                "actor_subject": event.actor_subject,
+                "request_id": event.request_id,
+                "metadata": event.metadata_json,
+                "occurred_at": event.occurred_at.isoformat() if event.occurred_at else None,
+            }
+            for event in events
+        ],
     }
