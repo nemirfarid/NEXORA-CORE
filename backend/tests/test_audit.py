@@ -180,3 +180,45 @@ def test_audit_repository_rejects_invalid_actor_identity_bounds(tmp_path, issuer
             assert session.scalar(select(AuditEvent.id)) is None
     finally:
         engine.dispose()
+
+
+def test_audit_repository_discards_malformed_request_ids(tmp_path):
+    database = tmp_path / "audit-request-id.sqlite"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database.as_posix()}")
+    command.upgrade(config, "head")
+
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    factory = build_session_factory(engine)
+    principal = AuthenticatedPrincipal("https://issuer.example", "audit-request-id-actor")
+    try:
+        with factory() as session:
+            application = Application(slug="audit-request-id", name="Audit Request ID")
+            session.add(application)
+            session.flush()
+            invalid = AuditEventRepository(session).append(
+                principal=principal,
+                application_id=application.id,
+                action="module.created",
+                resource_type="application_module",
+                resource_id="module-invalid-request-id",
+                request_id="request-id-with-newline\\n",
+            )
+            valid = AuditEventRepository(session).append(
+                principal=principal,
+                application_id=application.id,
+                action="module.created",
+                resource_type="application_module",
+                resource_id="module-valid-request-id",
+                request_id="R" * 64,
+            )
+            session.commit()
+            invalid_id, valid_id = invalid.id, valid.id
+
+        with factory() as session:
+            invalid = session.scalar(select(AuditEvent).where(AuditEvent.id == invalid_id))
+            valid = session.scalar(select(AuditEvent).where(AuditEvent.id == valid_id))
+            assert invalid is not None and invalid.request_id is None
+            assert valid is not None and valid.request_id == "R" * 64
+    finally:
+        engine.dispose()
