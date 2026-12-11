@@ -20,7 +20,7 @@ Chaque événement contient l'identité vérifiée (issuer + subject), l'applica
 - La migration applique une contrainte de résultat et des index pour l'application et la date.
 - Les écritures d'audit des opérations réussies sont exécutées dans la transaction de registre et sous le périmètre d'application autorisé.
 
-## Minimisation et rédaction
+## Minimisation et caviardage
 
 Les métadonnées d'audit utilisent une liste blanche : `module_key`, `changed_fields`, `reason_code`, `approval_reference`. Les autres clés sont écartées, notamment les jetons, mots de passe, en-têtes d'autorisation et charges utiles arbitraires. Les valeurs métier complètes ne sont jamais copiées dans l'événement.
 
