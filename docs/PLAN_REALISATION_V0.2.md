@@ -8,8 +8,9 @@ Status: engineering work plan derived from the audit. A task is complete only wh
 - [x] Create isolated working branch `work/technical-foundation-v0.2`.
 - [x] Static audit of the current frontend and demo service.
 - [x] Reproducible frontend type-check/build in GitHub Actions.
-- [ ] Dependency inventory and vulnerability scan.
-- [ ] Confirm no secrets are committed using a dedicated secret scanner.
+- [x] Add automated Python and JavaScript dependency vulnerability scans (`pip-audit`, `npm audit`) in the scheduled security workflow.
+- [x] Add full-history Gitleaks scanning; two generic-key false positives in README-only historical commits were manually reviewed and narrowly allowlisted by commit.
+- [ ] Commit a JavaScript lockfile and switch CI to `npm ci` so frontend dependency resolution is reproducible.
 
 ## Lot 1 — Backend skeleton
 - [x] Add FastAPI app under `backend/`.
@@ -76,7 +77,7 @@ Acceptance: demo mode remains functional; TypeScript and Vite build pass in CI. 
 ## Lot 7 — Release readiness
 - [x] Backend test suite, PostgreSQL migration/RLS integration checks, frontend TypeScript type-check and Vite production build run in CI.
 - [ ] Accessibility, responsive and FR/AR/EN regression checks.
-- [ ] Dependency and secret scans.
+- [x] Dependency and secret scans (Python `pip-audit`, JavaScript `npm audit`, full-history Gitleaks).
 - [ ] Backup/restore and incident response runbooks.
 - [ ] TLS, monitoring, logs and deployment configuration.
 - [ ] Independent security review before real users or production data.
@@ -100,6 +101,8 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Authenticated read-only `GET /api/v1/core/context` (`nexora.core.context.v1`) performs exact issuer/subject lookup and returns only active memberships in enabled applications. It does not provision identities, grant roles or read ecosystem business data. See `docs/API_CORE_CONTEXT_V1.md`.
 - The frontend has a separate TypeScript `CoreContext` contract and `HttpKernelService.getCoreContext()`; the local demo adapter remains unchanged. API mode remains opt-in because OIDC browser bootstrap and the complete frontend snapshot contract are pending. See `docs/FRONTEND_CORE_CONTEXT_V1.md` and `docs/ADAPTATEUR_FRONTEND_V0.5.md`.
 - The frontend demo `KernelSnapshot` is not yet a server DTO; the API snapshot route is deliberately withheld rather than returning fabricated users, roles, alerts or settings.
+- Security audit workflow `.github/workflows/security-audit.yml` runs on pushes, PRs and weekly schedule. At run #48828502391 / commit `6c54cc1`, Python dependency audit, JavaScript dependency audit and full-history Gitleaks all passed; the two README findings were confirmed as generic-pattern false positives and allowlisted only for their exact historical commits.
+- Dependency audit initially identified advisories affecting PyJWT 2.10.1, Starlette 0.46.2 and pytest 8.3.5. The branch now pins PyJWT 2.15.1, FastAPI 0.167.0, Starlette 1.10.0 and pytest 9.0.3. Backend CI run #48828371959 passed 52 tests with one Starlette TestClient deprecation warning; PostgreSQL migrations and frontend checks passed. A committed npm lockfile remains outstanding.
 - Latest verified functional CI checkpoint: GitHub Actions run #192, commit `022acca23cd429256664a946f6cd24ad8d6c7215`: 52 backend tests passed (one warning), PostgreSQL migrations and restricted-role provisioning succeeded, and frontend TypeScript/Vite build succeeded.
 - Documentation-only follow-up commit `3b4973f07b1452e4b045c93aad66a7013f6786c7` clarifies that denial telemetry needs a separate security channel; its GitHub Actions run #193 completed successfully.
 - No real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
