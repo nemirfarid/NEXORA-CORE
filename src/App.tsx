@@ -11,7 +11,8 @@ import type {
 } from './contracts/kernelApi';
 import { getDirection, TRANSLATIONS } from './i18n/translations';
 import { ApplicationsSection } from './sections/ApplicationsSection';
-import { AuditSection } from './sections/AuditSection';\nimport { CoreAuditSection } from './sections/CoreAuditSection';
+import { AuditSection } from './sections/AuditSection';
+import { CoreAuditSection } from './sections/CoreAuditSection';
 import { DashboardSection } from './sections/DashboardSection';
 import { IntegrationsSection } from './sections/IntegrationsSection';
 import { ModulesSection } from './sections/ModulesSection';
