@@ -12,7 +12,8 @@ from sqlalchemy import text
 from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
 from app.config import Settings, get_settings
-from app.db.session import build_engine, build_session_factory\nfrom app.api import router as registry_router
+from app.db.session import build_engine, build_session_factory
+from app.api import router as registry_router
 
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 logger = logging.getLogger("nexora.api")
@@ -78,7 +79,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    application.include_router(registry_router, prefix=config.api_v1_prefix)\n\n    @application.get("/health/live", tags=["health"])
+    application.include_router(registry_router, prefix=config.api_v1_prefix)
+
+    @application.get("/health/live", tags=["health"])
     async def liveness():
         return {"status": "ok", "service": "nexora-core-api"}
 
