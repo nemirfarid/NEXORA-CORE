@@ -21,7 +21,7 @@ Cette preuve d'isolation porte uniquement sur le registre de modules détenu par
 - Évaluateur commun : `backend/app/auth/authorization.py`.
 - Table : `application_modules`, migration `0003_app_modules`.
 - La configuration JSON est réservée aux métadonnées non sensibles du registre. Aucun secret ou contenu métier ne doit y être stocké.
-- PostgreSQL RLS est activé et forcé sur `application_modules`. La policy compare la colonne `application_id` au paramètre transaction-local `app.current_application_id`.
+- PostgreSQL RLS est activé et forcé sur `application_modules` et `audit_events`. Les policies comparent `application_id` au paramètre transaction-local `app.current_application_id`.
 - Le repository ne définit ce paramètre qu'après vérification de la permission, et le paramètre expire à la fin de la transaction.
 
 ## Tests négatifs présents
