@@ -1,0 +1,6 @@
+[allowlist]
+description = "Reviewed Gitleaks false positives: generic API-key detector matched ordinary prose in backend/README.md. The two commits changed only that README; no credential material was present."
+commits = [
+  "1bd4b3e6a2814199344e74fec5e74044e08024e7",
+  "f4feb404e44a37de28639143847308bddf6b377c",
+]
