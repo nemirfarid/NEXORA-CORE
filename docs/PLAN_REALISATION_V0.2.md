@@ -60,13 +60,13 @@ Acceptance: repository-level isolation proof is green (39 CI tests, including li
 Acceptance: registry writes create verifiable append-only audit events; CI proves mutation is blocked. Lot 5 remains open until a human-approval workflow exists before any high-impact action is exposed.
 
 ## Lot 6 — Frontend adapter
-- [ ] Keep current local demo mode.
-- [ ] Add typed HTTP adapter implementing the existing service boundary.
-- [ ] Add loading, error, unauthorized and expired-session states.
-- [ ] Add configuration-based API selection; no secret in browser bundle.
+- [x] Keep current local demo mode as the default.
+- [x] Add typed HTTP adapter implementing the existing service boundary.
+- [x] Add loading, connection error, unauthorized, permission-denied and expired-session states.
+- [x] Add configuration-based API selection; inject access tokens in memory and do not persist them in browser storage.
 - [ ] Remove misleading production status labels until backed by server evidence.
 
-Acceptance: UI works in demo mode and API mode; all mutations are server-authorized; no browser storage is treated as authoritative.
+Acceptance: demo mode remains functional; TypeScript and Vite build pass in CI. API mode is deliberately not production-ready until OIDC browser bootstrap and the complete backend routes exist.
 
 ## Lot 7 — Release readiness
 - [ ] Accessibility, responsive and FR/AR/EN regression checks.
@@ -91,4 +91,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Latest Lot 3 checkpoint: provider-neutral OIDC RS256 verifier, `/api/v1/me`, identity/application/membership/role/permission schema, and app-scoped authorization dependency.
 - Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. PostgreSQL RLS is enabled and forced on `application_modules` and `audit_events`, verified using a restricted non-owner database role in CI. See `docs/MODELE_ISOLATION_V0.3.md`.
 - Lot 5 audit foundation: successful module writes create append-only events; SQLite/PostgreSQL triggers reject updates and deletes; metadata is allowlisted. See `docs/AUDIT_GOVERNANCE_V0.4.md`.
+- Lot 6 frontend foundation: demo/API service selection, typed HTTP adapter, injected in-memory token provider and localized error states. Frontend TypeScript and Vite build pass in CI. API mode remains opt-in because OIDC browser bootstrap and full API routes are pending; see `docs/ADAPTATEUR_FRONTEND_V0.5.md`.
 - No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
