@@ -1,0 +1,153 @@
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.auth.dependencies import get_current_principal
+from app.auth.oidc import AuthenticatedPrincipal
+from app.db.models import ApplicationModule
+from app.db.session import get_db_session
+from app.repositories.application_modules import (
+    AccessDeniedError,
+    ApplicationScopedModuleRepository,
+    ScopedResourceNotFoundError,
+)
+
+router = APIRouter(prefix="/applications/{application_slug}/modules", tags=["application registry"])
+
+
+class ModuleCreate(BaseModel):
+    module_key: str = Field(min_length=2, max_length=100, pattern=r"^[a-z][a-z0-9._-]*$")
+    display_name: str = Field(min_length=1, max_length=160)
+    config_json: dict[str, Any] = Field(default_factory=dict)
+
+
+class ModuleUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: str | None = Field(default=None, min_length=1, max_length=160)
+    is_enabled: bool | None = None
+    config_json: dict[str, Any] | None = None
+
+
+class ModuleRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    module_key: str
+    display_name: str
+    is_enabled: bool
+    config_json: dict[str, Any]
+    created_at: Any
+
+
+def _repository_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, AccessDeniedError):
+        return HTTPException(status_code=403, detail="Permission denied")
+    if isinstance(exc, ScopedResourceNotFoundError):
+        return HTTPException(status_code=404, detail="Resource not found")
+    return HTTPException(status_code=500, detail="Registry operation failed")
+
+
+def _request_id(request: Request) -> str | None:
+    return getattr(request.state, "request_id", None)
+
+
+@router.get("", response_model=list[ModuleRead])
+def list_modules(
+    application_slug: str,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    try:
+        return ApplicationScopedModuleRepository(session).list_modules(principal, application_slug)
+    except (AccessDeniedError, ScopedResourceNotFoundError) as exc:
+        raise _repository_error(exc) from exc
+
+
+@router.get("/{module_id}", response_model=ModuleRead)
+def get_module(
+    application_slug: str,
+    module_id: str,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    try:
+        return ApplicationScopedModuleRepository(session).get_module(principal, application_slug, module_id)
+    except (AccessDeniedError, ScopedResourceNotFoundError) as exc:
+        raise _repository_error(exc) from exc
+
+
+@router.post("", response_model=ModuleRead, status_code=status.HTTP_201_CREATED)
+def create_module(
+    application_slug: str,
+    payload: ModuleCreate,
+    request: Request,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    try:
+        module = ApplicationScopedModuleRepository(session).create_module(
+            principal=principal,
+            application_slug=application_slug,
+            module_key=payload.module_key,
+            display_name=payload.display_name,
+            config_json=payload.config_json,
+            request_id=_request_id(request),
+        )
+        session.commit()
+        session.refresh(module)
+        return module
+    except (AccessDeniedError, ScopedResourceNotFoundError) as exc:
+        session.rollback()
+        raise _repository_error(exc) from exc
+    except IntegrityError as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail="Module key already exists") from exc
+
+
+@router.patch("/{module_id}", response_model=ModuleRead)
+def update_module(
+    application_slug: str,
+    module_id: str,
+    payload: ModuleUpdate,
+    request: Request,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    changes = payload.model_dump(exclude_unset=True)
+    if any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Null values are not accepted")
+    try:
+        module = ApplicationScopedModuleRepository(session).update_module(
+            principal=principal,
+            application_slug=application_slug,
+            module_id=module_id,
+            request_id=_request_id(request),
+            **changes,
+        )
+        session.commit()
+        session.refresh(module)
+        return module
+    except (AccessDeniedError, ScopedResourceNotFoundError) as exc:
+        session.rollback()
+        raise _repository_error(exc) from exc
+
+
+@router.delete("/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_module(
+    application_slug: str,
+    module_id: str,
+    request: Request,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    try:
+        ApplicationScopedModuleRepository(session).delete_module(
+            principal, application_slug, module_id, request_id=_request_id(request)
+        )
+        session.commit()
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except (AccessDeniedError, ScopedResourceNotFoundError) as exc:
+        session.rollback()
+        raise _repository_error(exc) from exc
