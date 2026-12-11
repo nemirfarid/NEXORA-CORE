@@ -53,6 +53,13 @@ export interface TranslationDictionary {
     coreContextUnavailable: string;
     apiSnapshotUnavailableTitle: string;
     apiSnapshotUnavailable: string;
+    coreRegistryTitle: string;
+    coreRegistryUnavailable: string;
+    coreRegistryNoApplications: string;
+    coreRegistryModuleCount: string;
+    coreRegistryLoading: string;
+    active: string;
+    inactive: string;
   };
   dashboard: {
     title: string;
@@ -244,7 +251,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextModuleCount: 'modules',
       coreContextUnavailable: 'Contexte CORE indisponible',
       apiSnapshotUnavailableTitle: 'Mode API limité au contexte authentifié',
-      apiSnapshotUnavailable: 'Le backend ne fournit pas encore le snapshot complet du tableau de bord. Seules les informations du contexte authentifié affichées ci-dessus proviennent actuellement de l’API. Aucune donnée de démonstration n’est utilisée comme remplacement.',
+      apiSnapshotUnavailable: 'Le backend ne fournit pas encore le snapshot complet du tableau de bord. Le contexte authentifié et le registre limité affichés ci-dessus proviennent de l’API. Les autres vues restent indisponibles en mode API ; aucune donnée de démonstration ne les remplace.',
+      coreRegistryTitle: 'Registre CORE autorisé (données serveur)',
+      coreRegistryUnavailable: 'Registre CORE indisponible',
+      coreRegistryNoApplications: 'Aucune application avec un droit de lecture du registre.',
+      coreRegistryModuleCount: 'modules autorisés',
+      coreRegistryLoading: 'Chargement du registre serveur…',
+      active: 'Actif',
+      inactive: 'Désactivé',
     },
     dashboard: {
       title: 'Tableau de bord central',
@@ -482,7 +496,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextModuleCount: 'modules',
       coreContextUnavailable: 'CORE context unavailable',
       apiSnapshotUnavailableTitle: 'API mode limited to authenticated context',
-      apiSnapshotUnavailable: 'The backend does not yet provide the full dashboard snapshot. Only the authenticated context shown above currently comes from the API. No demonstration data is used as a fallback.',
+      apiSnapshotUnavailable: 'The backend does not yet provide the full dashboard snapshot. The authenticated context and limited registry shown above come from the API. Other views remain unavailable in API mode; no demonstration data replaces them.',
+      coreRegistryTitle: 'Authorized CORE registry (server data)',
+      coreRegistryUnavailable: 'CORE registry unavailable',
+      coreRegistryNoApplications: 'No applications with registry read permission.',
+      coreRegistryModuleCount: 'authorized modules',
+      coreRegistryLoading: 'Loading server registry…',
+      active: 'Enabled',
+      inactive: 'Disabled',
     },
     dashboard: {
       title: 'Central Dashboard',
@@ -719,7 +740,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextModuleCount: 'وحدات',
       coreContextUnavailable: 'سياق النواة غير متاح',
       apiSnapshotUnavailableTitle: 'وضع API يقتصر على السياق الموثّق',
-      apiSnapshotUnavailable: 'لا يوفر الخادم بعد لقطة البيانات الكاملة للوحة التحكم. المعلومات المعروضة أعلاه ضمن السياق الموثّق هي وحدها القادمة حالياً من الواجهة البرمجية. لا يتم استخدام بيانات تجريبية كبديل.',
+      apiSnapshotUnavailable: 'لا يوفر الخادم بعد لقطة البيانات الكاملة للوحة التحكم. السياق الموثق والسجل المحدود المعروضان أعلاه مصدرهما الواجهة البرمجية. تظل الأقسام الأخرى غير متاحة في وضع API ولا يتم استبدالها ببيانات تجريبية.',
+      coreRegistryTitle: 'سجل CORE المصرح به (بيانات الخادم)',
+      coreRegistryUnavailable: 'سجل CORE غير متاح',
+      coreRegistryNoApplications: 'لا توجد تطبيقات تملك صلاحية قراءة السجل.',
+      coreRegistryModuleCount: 'وحدات مصرح بها',
+      coreRegistryLoading: 'جارٍ تحميل سجل الخادم…',
+      active: 'مفعّل',
+      inactive: 'معطّل',
     },
     dashboard: {
       title: 'لوحة التحكم المركزية',
