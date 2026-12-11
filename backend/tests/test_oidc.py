@@ -4,8 +4,15 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from app.auth.oidc import OIDCConfigurationError, decode_access_token
+from app.auth.oidc import OIDCConfigurationError, _get_jwks_client, decode_access_token
 from app.config import Settings
+
+
+@pytest.fixture(autouse=True)
+def clear_jwks_client_cache():
+    _get_jwks_client.cache_clear()
+    yield
+    _get_jwks_client.cache_clear()
 
 
 class FakeSigningKey:
@@ -26,7 +33,7 @@ def test_decode_access_token_verifies_signature_and_claims(monkeypatch):
     public_key = private_key.public_key()
     monkeypatch.setattr(
         "app.auth.oidc.PyJWKClient",
-        lambda _url, timeout: FakeJWKClient(public_key),
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(public_key),
     )
     settings = Settings(
         app_env="test",
@@ -52,11 +59,29 @@ def test_decode_access_token_verifies_signature_and_claims(monkeypatch):
     assert principal.subject == "subject-abc"
 
 
+def test_jwks_client_is_reused_for_same_provider(monkeypatch):
+    created = []
+
+    def factory(url, timeout, cache_jwk_set, lifespan):
+        client = object()
+        created.append((url, client))
+        return client
+
+    monkeypatch.setattr("app.auth.oidc.PyJWKClient", factory)
+    first = _get_jwks_client("https://identity.example.dz/jwks")
+    second = _get_jwks_client("https://identity.example.dz/jwks")
+    other = _get_jwks_client("https://other.example.dz/jwks")
+
+    assert first is second
+    assert first is not other
+    assert len(created) == 2
+
+
 def test_decode_access_token_rejects_wrong_audience(monkeypatch):
     private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     monkeypatch.setattr(
         "app.auth.oidc.PyJWKClient",
-        lambda _url, timeout: FakeJWKClient(private_key.public_key()),
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
     )
     settings = Settings(
         app_env="test",
@@ -95,7 +120,7 @@ def test_current_identity_endpoint_returns_only_verified_identity(monkeypatch, t
     private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     monkeypatch.setattr(
         "app.auth.oidc.PyJWKClient",
-        lambda _url, timeout: FakeJWKClient(private_key.public_key()),
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
     )
     settings = Settings(
         app_env="test",
