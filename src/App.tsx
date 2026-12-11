@@ -295,7 +295,7 @@ export default function App() {
           retryLabel={t.common.retry}
           onRetry={() => void loadSnapshot()}
         />
-      ) : loading || (!snapshot && !(kernelBackendMode === 'api' && ['applications', 'modules', 'audit'].includes(activeSection))) ? (
+      ) : loading || (!snapshot && !(kernelBackendMode === 'api' && ['applications', 'modules', 'users', 'roles', 'audit'].includes(activeSection))) ? (
         <LoadingSkeleton rows={6} />
       ) : (
         <>
