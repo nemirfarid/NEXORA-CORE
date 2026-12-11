@@ -960,3 +960,10 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Le commit documentaire `8a38bf9b282b72f715460fa27bc00dcae99281ef` a été validé par les quatre workflows GitHub Actions : Backend CI push `48890669293`, Security Audit push `48890669337`, Backend CI pull request `48890676006` et Security Audit pull request `48890676009`.
 - Les quatre workflows sont terminés avec la conclusion `success`. Les contrôles couvrent les tests/backend et vérifications frontend du Backend CI, ainsi que Gitleaks et les audits de dépendances Python/JavaScript du Security Audit.
 - Ce résultat valide le commit documentaire concerné uniquement ; il ne constitue ni une certification de restauration en production, ni une approbation de déploiement. La PR reste en brouillon et non fusionnée.
+
+
+## Validation CI du commit documentaire 10aa0a0 — 2026-12-11
+
+- Le commit `10aa0a057dab2ff583edab720b2b971fbdbd3ce7` a terminé avec succès les quatre workflows GitHub Actions : Backend CI push `48890926100`, Security Audit push `48890926033`, Backend CI pull request `48890931605` et Security Audit pull request `48890931530`.
+- Les quatre exécutions sont terminées avec la conclusion `success`. Cette validation porte sur le HEAD exact indiqué et ne constitue ni une certification de restauration en production, ni une approbation de déploiement.
+- La PR #1 reste ouverte en brouillon et non fusionnée ; la branche `main` et les dépôts applicatifs restent hors périmètre.
