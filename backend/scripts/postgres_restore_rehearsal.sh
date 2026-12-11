@@ -73,6 +73,23 @@ assert_query "SELECT count(*) FROM pg_class WHERE relname IN ('application_modul
 assert_query "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND ((tablename='application_modules' AND policyname='application_modules_app_scope') OR (tablename='audit_events' AND policyname='audit_events_app_scope')) AND cmd='ALL' AND qual LIKE '%app.current_application_id%' AND with_check LIKE '%app.current_application_id%'" "2"
 assert_query "SELECT count(*) FROM pg_trigger WHERE tgrelid='audit_events'::regclass AND NOT tgisinternal AND tgname IN ('audit_events_no_update','audit_events_no_delete')" "2"
 
+# Verify append-only behavior survived restoration, not just trigger metadata.
+# PGUSER is the migration/test owner here; the database trigger must still reject
+# mutation even for this privileged role.
+if psql -X -v ON_ERROR_STOP=1 -d "$restore_target_db" \
+  -c "UPDATE audit_events SET action='restore.tampered' WHERE action='restore.probe'" \
+  >/dev/null 2>&1; then
+  echo "Restore verification failed: UPDATE unexpectedly modified an audit event." >&2
+  exit 1
+fi
+if psql -X -v ON_ERROR_STOP=1 -d "$restore_target_db" \
+  -c "DELETE FROM audit_events WHERE action='restore.probe'" \
+  >/dev/null 2>&1; then
+  echo "Restore verification failed: DELETE unexpectedly removed an audit event." >&2
+  exit 1
+fi
+assert_query "SELECT count(*) FROM audit_events WHERE action='restore.probe'" "1"
+
 # Verify the restored policies enforce isolation under the restricted runtime role,
 # not merely that their catalog definitions survived the dump/restore.
 psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
