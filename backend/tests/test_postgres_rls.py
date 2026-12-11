@@ -1,8 +1,11 @@
 import os
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from app.auth.oidc import AuthenticatedPrincipal
@@ -129,3 +132,56 @@ def test_postgresql_row_level_security_enforces_application_scope():
             app_engine.dispose()
     finally:
         admin_engine.dispose()
+
+
+
+def test_postgresql_concurrent_duplicate_module_creation_is_serialized():
+    admin_url = os.getenv("NEXORA_ADMIN_DATABASE_URL")
+    if not admin_url:
+        pytest.skip("PostgreSQL integration environment is not configured")
+
+    engine = build_engine(Settings(app_env="test", database_url=admin_url))
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    slug = f"concurrency-{uuid4().hex[:12]}"
+    try:
+        with factory() as session:
+            application = Application(slug=slug, name="Concurrency test")
+            session.add(application)
+            session.commit()
+            application_id = application.id
+
+        # Both transactions are ready before either attempts its insert.
+        # PostgreSQL's unique index must serialize the competing commits.
+        start_together = Barrier(2)
+
+        def create_duplicate() -> str:
+            with factory() as session:
+                session.add(ApplicationModule(
+                    application_id=application_id,
+                    module_key="same-module",
+                    display_name="Concurrent module",
+                ))
+                start_together.wait(timeout=10)
+                try:
+                    session.commit()
+                    return "created"
+                except IntegrityError:
+                    session.rollback()
+                    return "conflict"
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            outcomes = list(executor.map(lambda _: create_duplicate(), range(2)))
+
+        assert sorted(outcomes) == ["conflict", "created"]
+        with factory() as session:
+            from sqlalchemy import func
+
+            count = session.scalar(
+                select(func.count(ApplicationModule.id)).where(
+                    ApplicationModule.application_id == application_id,
+                    ApplicationModule.module_key == "same-module",
+                )
+            )
+            assert count == 1
+    finally:
+        engine.dispose()
