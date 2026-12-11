@@ -973,3 +973,14 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - The documents consistently leave the production role inventory, application-role eligibility, permission scoping, risk classification, IdP and independent approver policy unresolved. No implementation gate is cleared by the test fixtures or illustrative API payloads.
 - Clarified `docs/API_CORE_USERS_ROLES_V1.md`: example role/permission codes are contract examples only, not a production catalogue or proof of deployed grants. The read-only roles endpoint reports existing assignments; it does not enumerate assignable roles or establish application eligibility.
 - Documentation only. No runtime code, schema, migration, permission, role, identity, membership, grant, production data, ecosystem application repository or deployment was changed.
+
+
+## Vérification la plus récente — 2026-12-12
+
+- HEAD validé : `eb8122cfaa1765c6763a1630542632bd30923f4c` sur `work/technical-foundation-v0.2`.
+- Le registre `docs/GOVERNANCE_DECISION_REGISTER_V0.1.md` centralise GOV-01 à GOV-08. Les huit décisions restent explicitement **NON DÉCIDÉES** ; aucune option, matrice de rôles, politique d'approbation, durée de conservation ou configuration d'IdP n'est réputée approuvée.
+- Les quatre workflows portant sur ce HEAD exact sont terminés avec succès : Backend CI push `48898173508`, Backend CI pull request `48898179221`, Security Audit push `48898173519`, Security Audit pull request `48898179269`. Tous les jobs ont réussi, y compris tests backend, contrôle frontend (TypeScript/build), répétition isolée PostgreSQL migration/backup/restore, Gitleaks et audits des dépendances Python/JavaScript.
+- Cette répétition PostgreSQL demeure une preuve CI isolée, pas une certification de reprise après sinistre en production.
+- PR #1 : ouverte, brouillon, non fusionnée ; HEAD `eb8122cfaa1765c6763a1630542632bd30923f4c`, base `main` = `994be26dbb5aa0d436cb4b7593b04880f0ea070d`. Le SHA de `main` est inchangé.
+- Aucun code runtime, modèle, migration, endpoint, permission, identité, membership, rôle, grant, secret, donnée de production ou dépôt BEAUTIZY/MEDIZY/ILMIZY n'a été modifié dans ce lot documentaire. Aucun déploiement n'a eu lieu.
+- Prochaine étape autorisée : obtenir et consigner les décisions GOV-01 à GOV-08 auprès des responsables compétents, puis réévaluer les gates. En leur absence, ne pas implémenter le workflow d'accès ni migrer le catalogue de rôles.
