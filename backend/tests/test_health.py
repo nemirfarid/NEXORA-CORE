@@ -1,4 +1,6 @@
 from fastapi.testclient import TestClient
+import jwt
+from jwt import PyJWKClientConnectionError
 
 from app.config import Settings
 from app.main import create_app
@@ -60,3 +62,38 @@ def test_current_identity_requires_bearer_token():
 def test_current_identity_is_unavailable_until_oidc_is_configured():
     response = client().get("/api/v1/me", headers={"Authorization": "Bearer placeholder"})
     assert response.status_code == 503
+
+
+def oidc_settings(database_url):
+    return Settings(
+        app_env="test",
+        database_url=database_url,
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+
+
+def test_current_identity_returns_503_when_jwks_provider_is_unavailable(monkeypatch, tmp_path):
+    def unavailable(*_args, **_kwargs):
+        raise PyJWKClientConnectionError("provider unavailable")
+
+    monkeypatch.setattr("app.auth.dependencies.decode_access_token", unavailable)
+    app_client = TestClient(create_app(oidc_settings(f"sqlite:///{(tmp_path / 'jwks-down.sqlite').as_posix()}")))
+    response = app_client.get("/api/v1/me", headers={"Authorization": "Bearer valid-shaped-token"})
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Identity provider is temporarily unavailable"
+    app_client.close()
+
+
+def test_current_identity_returns_401_for_invalid_access_token(monkeypatch, tmp_path):
+    def invalid(*_args, **_kwargs):
+        raise jwt.InvalidTokenError("invalid token")
+
+    monkeypatch.setattr("app.auth.dependencies.decode_access_token", invalid)
+    app_client = TestClient(create_app(oidc_settings(f"sqlite:///{(tmp_path / 'invalid-token.sqlite').as_posix()}")))
+    response = app_client.get("/api/v1/me", headers={"Authorization": "Bearer invalid-token"})
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    assert response.json()["detail"] == "Invalid access token"
+    app_client.close()
