@@ -1,8 +1,9 @@
+import json
 from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -20,9 +21,16 @@ router = APIRouter(prefix="/applications/{application_slug}/modules", tags=["app
 
 
 class ModuleCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     module_key: str = Field(min_length=2, max_length=100, pattern=r"^[a-z][a-z0-9._-]*$")
     display_name: str = Field(min_length=1, max_length=160)
     config_json: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_config_size(self):
+        if len(json.dumps(self.config_json, ensure_ascii=False).encode("utf-8")) > 16_384:
+            raise ValueError("config_json exceeds 16 KiB")
+        return self
 
 
 class ModuleUpdate(BaseModel):
@@ -30,6 +38,14 @@ class ModuleUpdate(BaseModel):
     display_name: str | None = Field(default=None, min_length=1, max_length=160)
     is_enabled: bool | None = None
     config_json: dict[str, Any] | None = None
+
+    @model_validator(mode="after")
+    def validate_patch(self):
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided")
+        if self.config_json is not None and len(json.dumps(self.config_json, ensure_ascii=False).encode("utf-8")) > 16_384:
+            raise ValueError("config_json exceeds 16 KiB")
+        return self
 
 
 class ModuleRead(BaseModel):
@@ -133,6 +149,9 @@ def update_module(
     except (AccessDeniedError, ScopedResourceNotFoundError) as exc:
         session.rollback()
         raise _repository_error(exc) from exc
+    except IntegrityError as exc:
+        session.rollback()
+        raise HTTPException(status_code=409, detail="Module update conflicts with an existing registry entry") from exc
 
 
 @router.delete("/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
