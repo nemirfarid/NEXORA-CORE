@@ -35,6 +35,28 @@ export interface CoreContext {
   }>;
 }
 
+
+export interface CoreRegistryModule {
+  id: string;
+  module_key: string;
+  display_name: string;
+  is_enabled: boolean;
+  created_at: string | null;
+}
+
+export interface CoreRegistryApplication {
+  id: string;
+  slug: string;
+  name: string;
+  module_count: number;
+  modules: CoreRegistryModule[];
+}
+
+export interface CoreRegistry {
+  contract_version: 'nexora.core.registry.v1';
+  applications: CoreRegistryApplication[];
+}
+
 export interface ApiError {
   code: ApiErrorCode;
   message: string;
@@ -105,6 +127,7 @@ export interface ApiContractEndpointSpec {
 export interface IKernelApiContract {
   getSnapshot(): Promise<ApiResult<KernelSnapshot>>;
   getCoreContext?(): Promise<ApiResult<CoreContext>>;
+  getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;
   registerApplication(input: CreateApplicationInput): Promise<ApiResult<RegisteredApplication>>;
   registerModule(input: CreateModuleInput): Promise<ApiResult<RegisteredModule>>;
   registerIntegration(input: CreateIntegrationInput): Promise<ApiResult<IntegrationContract>>;
