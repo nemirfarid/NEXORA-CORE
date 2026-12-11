@@ -210,7 +210,9 @@ export default function App() {
           </p>
           <p className="mt-1 text-slate-700">
             {t.common.coreContextApplications}: {coreContext.applications.length > 0
-              ? coreContext.applications.map((application) => application.module_count === null\n                ? application.name\n                : `${application.name} (${application.module_count} ${t.common.coreContextModuleCount})`).join(', ')
+              ? coreContext.applications.map((application) => application.module_count === null
+                ? application.name
+                : `${application.name} (${application.module_count} ${t.common.coreContextModuleCount})`).join(', ')
               : t.common.coreContextNoApplications}
           </p>
         </section>
