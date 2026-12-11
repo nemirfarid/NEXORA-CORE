@@ -53,7 +53,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d nexora_test -c "CREATE ROLE nexora_app LOGIN PASSWORD 'nexora_app';"
-          psql -h localhost -U postgres -d nexora_test -c "GRANT CONNECT ON DATABASE nexora_test TO nexora_app; GRANT USAGE ON SCHEMA public TO nexora_app; GRANT SELECT ON ALL TABLES IN SCHEMA public TO nexora_app; GRANT INSERT, UPDATE, DELETE ON application_modules TO nexora_app;"
+          psql -h localhost -U postgres -d nexora_test -c "GRANT CONNECT ON DATABASE nexora_test TO nexora_app; GRANT USAGE ON SCHEMA public TO nexora_app; GRANT SELECT ON ALL TABLES IN SCHEMA public TO nexora_app; GRANT INSERT, UPDATE, DELETE ON application_modules TO nexora_app; GRANT INSERT ON audit_events TO nexora_app;"
       - name: Run tests
         env:
           NEXORA_ADMIN_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/nexora_test
