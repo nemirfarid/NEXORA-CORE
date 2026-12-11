@@ -238,3 +238,9 @@ The first frontend CI attempts on intermediate commits identified a malformed im
 - [ ] Implement and test request, decision, provisioning and revocation services/routes as separate guarded operations.
 
 Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentation-only checkpoint; no schema, route, permission, identity, membership, grant, OIDC setting or deployment was changed. Existing read-only Users/Roles APIs remain read-only.
+
+## Access-request persistence design — 2026-12-11
+- Inspected the ORM identity, membership, role, membership-role and audit models.
+- Added `docs/ACCESS_REQUEST_SCHEMA_DESIGN_V0.1.md` with a proposed access-request table, dedicated append-only workflow event log, FK/retention constraints, transaction/RLS requirements, responsibility matrix and mandatory abuse/concurrency tests.
+- Identified a concrete schema blocker: roles are globally unique and are not currently scoped or declared eligible per application. Role-to-application eligibility, role risk classification, IdP identity resolution and independent approver policy must be decided before migration.
+- Design only: no migration, runtime code, route, permission, identity, membership or role grant was added.
