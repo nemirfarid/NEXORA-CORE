@@ -1,6 +1,6 @@
 # NEXORA CORE — Modèle ABAC v0.1 (proposition de politique)
 
-Status: design baseline only. This document does NOT claim that ABAC is implemented or enforced. Until a separately reviewed implementation and its tests are merged, the existing deny-by-default application-scoped RBAC remains the only authorization mechanism.
+Status: design baseline plus an isolated, unintegrated evaluator prototype. ABAC is NOT yet enforced by HTTP routes. The existing deny-by-default application-scoped RBAC remains the active authorization mechanism.
 
 ## 1. Purpose and boundary
 
@@ -51,7 +51,7 @@ ABAC-004 through ABAC-007 are policy requirements for future resource types and 
 
 ## 4. Decision contract
 
-A future policy evaluator should return a typed decision containing:
+The isolated prototype in `backend/app/auth/abac.py` returns a typed decision containing:
 - allow: boolean;
 - policy_id: stable identifier;
 - reason_code: non-sensitive machine-readable code;
@@ -85,9 +85,9 @@ Tests must include positive and negative cases and run against SQLite unit fixtu
 ## 6. Implementation sequence and release gates
 
 1. Agree the resource types and their persisted attributes; do not invent generic claims.
-2. Implement a pure, deterministic policy evaluator with typed inputs and explicit policy IDs.
-3. Add server-side attribute loaders; do not let route handlers construct trusted attributes from request bodies.
-4. Integrate evaluation after RBAC and before repository mutation.
+2. [x] Implement a pure evaluator prototype with typed inputs, explicit policy IDs and fail-closed behavior (`backend/app/auth/abac.py`).
+3. Add server-side attribute loaders; do not let route handlers construct trusted attributes from request bodies. This is still pending.
+4. Integrate evaluation after RBAC and before repository mutation. This is still pending.
 5. Add policy decision tests, HTTP tests, PostgreSQL RLS tests and revocation tests.
 6. Add append-only governance events for approval lifecycle and high-impact actions.
 7. Complete independent review before enabling any high-impact operation.
@@ -98,4 +98,4 @@ Until all gates pass, the evaluator must not be used to grant access and no high
 
 Implemented today: OIDC RS256 token verification, server-side identity/membership lookup, application-scoped deny-by-default RBAC, server-derived application scope, PostgreSQL RLS for the CORE registry/audit tables, and immediate membership-revocation tests.
 
-Not implemented: ABAC evaluator, resource attributes for ecosystem business data, approval workflow, device/network posture, token/session revocation semantics, export isolation, and ABAC enforcement tests. This design document is not evidence that any of those controls are active.
+Implemented but not integrated: pure ABAC evaluator prototype and SQLite unit tests for matching scope, inactive/unknown attributes, disabled applications, missing RBAC permission and unsupported operations. Not implemented: trusted server-side attribute loaders, HTTP/RBAC integration, PostgreSQL ABAC tests, resource attributes for ecosystem business data, approval workflow, device/network posture, token/session revocation semantics and export isolation. The prototype is not used to grant access; this document is not evidence that ABAC is active.
