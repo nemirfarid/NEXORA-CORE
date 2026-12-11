@@ -42,6 +42,12 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
+      - name: Install PostgreSQL client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+          pg_dump --version
+          pg_restore --version
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
       - name: Apply PostgreSQL migrations
@@ -59,6 +65,15 @@ jobs:
           NEXORA_ADMIN_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/nexora_test
           NEXORA_APP_DATABASE_URL: postgresql+psycopg://nexora_app:nexora_app@localhost:5432/nexora_test
         run: python -m pytest
+      - name: Rehearse PostgreSQL migration, backup and restore
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash scripts/postgres_restore_rehearsal.sh
 
   frontend:
     runs-on: ubuntu-latest
