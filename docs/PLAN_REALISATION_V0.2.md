@@ -27,9 +27,10 @@ Acceptance: backend starts in local development, health endpoints behave correct
 - [x] Use SQLite for local development; configure PostgreSQL for production.
 - [x] Add UUID primary keys, unique constraints, foreign keys and indexes.
 - [x] Add a CORE registry repository whose operations require an explicit Principal, application slug and permission.
-- [ ] Add concurrency tests and a production PostgreSQL migration/restore rehearsal.
+- [x] Add PostgreSQL concurrent duplicate-module creation coverage.
+- [x] Add an isolated PostgreSQL 16 migration + custom-format backup/restore rehearsal, including restored application/module/audit records, Alembic version, RLS and append-only trigger checks.
 
-Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is checked against ORM metadata; uniqueness and foreign-key constraints are tested. PostgreSQL deployment, concurrency and backup/restore rehearsal remain release-readiness gates.
+Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is checked against ORM metadata; uniqueness and foreign-key constraints are tested. PostgreSQL concurrency and isolated backup/restore rehearsal passed in CI run `48863503450`. Production-like recovery certification remains a release-readiness gate.
 
 ## Lot 3 — Identity and authorization
 - [ ] Select an OIDC identity provider after reviewing cost, availability and data location.
@@ -117,13 +118,11 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 
 ## Latest verification — 2026-12-11
 
-- Latest fully validated implementation checkpoint: `0fd532a6860deb268a9501fcc9bee7161c089ff1` on `work/technical-foundation-v0.2`.
-- Backend CI passed on both push (run `48839587408`) and pull request (run `48839596024`). PostgreSQL container startup, migrations, restricted application-role provisioning and the complete backend test step succeeded.
-- Frontend CI passed on both push and pull request: npm lockfile reproducibility, dependency installation, TypeScript check and Vite production build.
-- Security Audit passed on both push (run `48839587417`) and pull request (run `48839596000`): Python dependency audit, JavaScript dependency audit and full-history Gitleaks.
-- Subsequent commits `03cb2d0` and `baa1bf6` update only the realization plan and architecture documentation; no runtime application code was changed in those commits.
-- CI for the documentation refresh is not yet complete: workflows for `03cb2d0` are in progress, and push workflows for `baa1bf6` are queued. The plan refresh itself will also trigger CI. Do not mark these documentation commits validated until their runs complete.
-- The previous explicitly counted backend baseline `4b23fb4e2d77380899584e1e8b8af236177920d3` reported 81 tests passed. The latest implementation CI test step also succeeded; no new numeric test count is asserted here.
+- Current validated implementation commit: `0d5b376d79025adbe92cfd768c2bbbeb8da75177` on `work/technical-foundation-v0.2`.
+- Backend workflow run `48863503450`: frontend checks/build passed; PostgreSQL container startup, migrations and restricted application-role provisioning passed; **82 backend tests passed**; the PostgreSQL 16 custom-format migration/backup/restore rehearsal passed.
+- Restore evidence from the job log: `PostgreSQL migration + custom-format backup/restore rehearsal passed.` The rehearsal checks restored application, module and audit records, Alembic revision, RLS and append-only triggers. This is an isolated CI rehearsal, not production recovery certification.
+- Security workflow run `48863503331`: all jobs passed — full-history Gitleaks, JavaScript dependency audit and Python dependency audit.
+- The earlier restore failure was caused by a newer client emitting `transaction_timeout`, unsupported by PostgreSQL 16. The rehearsal now runs PostgreSQL 16's own `pg_dump` and `pg_restore` binaries inside the PostgreSQL service container.
 - PR #1 remains open and draft, not merged; base `main` remains at `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
-- Remaining gates: PostgreSQL concurrency tests and migration/restore rehearsal; identity-provider selection and PKCE; controlled provisioning; complete frontend snapshot migration; export isolation; ABAC for non-registry resources; human approvals; accessibility/localization regression; backup/restore, deployment and independent security review.
+- Remaining gates: identity-provider selection and browser PKCE; controlled provisioning; complete frontend snapshot migration; export isolation; ABAC for non-registry resources; human approvals; accessibility/localization regression; production-like backup/restore and incident runbooks; TLS, monitoring and deployment configuration; independent security review.
 - No changes were made to BEAUTIZY, MEDIZY or ILMIZY repositories or production systems.
