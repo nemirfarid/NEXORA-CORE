@@ -80,7 +80,7 @@ GRANT USAGE ON SCHEMA public TO nexora_app;
 GRANT SELECT ON application_modules, audit_events TO nexora_app;
 BEGIN;
 SET LOCAL ROLE nexora_app;
-DO $
+DO $restore_check$
 BEGIN
   IF (SELECT count(*) FROM application_modules) <> 0 THEN
     RAISE EXCEPTION 'runtime role can read modules without application scope';
@@ -103,7 +103,7 @@ BEGIN
     RAISE EXCEPTION 'runtime role can read another application audit event';
   END IF;
 END;
-$;
+$restore_check$;
 ROLLBACK;
 SQL
 
