@@ -48,16 +48,16 @@ Acceptance: authentication and permission primitives are implemented and unit-te
 - [x] Test cross-app denial for module list, read, create, update and delete.
 - [ ] Test export isolation and verify future HTTP registry routes cannot expose business payloads.
 
-Acceptance: initial repository-level isolation proof is green (37 CI tests, including a live PostgreSQL test with a restricted non-owner role). Lot 4 remains open for export tests, HTTP route verification and equivalent controls on future app-owned tables.
+Acceptance: repository-level isolation proof is green (39 CI tests, including live PostgreSQL RLS for the module registry and audit log with a restricted non-owner role). Lot 4 remains open for export tests, HTTP route verification and equivalent controls on future app-owned tables.
 
 ## Lot 5 — Governance and audit
-- [ ] Generate audit events on the server after authorized actions.
-- [ ] Prevent normal update/delete of audit events.
-- [ ] Add correlation IDs, actor, scope, outcome and timestamps.
-- [ ] Redact tokens, credentials and sensitive payloads.
-- [ ] Require human approval for high-impact operations.
+- [x] Generate server-side audit events in the same transaction as successful registry writes.
+- [x] Prevent audit-event UPDATE/DELETE with SQLite and PostgreSQL database triggers.
+- [x] Store actor, application scope, action, outcome, timestamp and optional request correlation ID.
+- [x] Allowlist audit metadata; exclude arbitrary payloads, tokens and credentials.
+- [ ] Require human approval before enabling high-impact operations.
 
-Acceptance: every privileged write creates a verifiable audit event; normal API identities cannot rewrite history.
+Acceptance: registry writes create verifiable append-only audit events; CI proves mutation is blocked. Lot 5 remains open until a human-approval workflow exists before any high-impact action is exposed.
 
 ## Lot 6 — Frontend adapter
 - [ ] Keep current local demo mode.
@@ -89,5 +89,6 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 
 - Working branch: `work/technical-foundation-v0.2`.
 - Latest Lot 3 checkpoint: provider-neutral OIDC RS256 verifier, `/api/v1/me`, identity/application/membership/role/permission schema, and app-scoped authorization dependency.
-- Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. PostgreSQL RLS is enabled and forced on `application_modules`, verified using a restricted non-owner database role in CI. See `docs/MODELE_ISOLATION_V0.3.md`.
+- Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. PostgreSQL RLS is enabled and forced on `application_modules` and `audit_events`, verified using a restricted non-owner database role in CI. See `docs/MODELE_ISOLATION_V0.3.md`.
+- Lot 5 audit foundation: successful module writes create append-only events; SQLite/PostgreSQL triggers reject updates and deletes; metadata is allowlisted. See `docs/AUDIT_GOVERNANCE_V0.4.md`.
 - No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
