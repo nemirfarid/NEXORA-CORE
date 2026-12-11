@@ -1,6 +1,6 @@
 # NEXORA CORE — Architecture cible v0.2
 
-Status: proposed engineering baseline, not yet implemented or production-approved.
+Status: implemented engineering baseline for the bounded CORE registry and identity-context slice. This document is not a production approval or deployment authorization; the remaining release gates are tracked in `docs/PLAN_REALISATION_V0.2.md`.
 
 ## 1. Product boundary
 
@@ -60,7 +60,7 @@ No Kubernetes, mandatory Docker, paid API, or external integration is required f
 | Identity | OIDC-compatible adapter | Avoid inventing a proprietary identity system; provider to be selected |
 | Secrets | Environment/secret manager, never committed | Credential hygiene |
 
-Versions must be pinned and verified against the actual available runtime before implementation. No cloud provider or paid identity service is selected by this document.
+Backend and frontend dependencies are pinned and verified by CI for the current engineering baseline. No cloud provider or paid identity service is selected by this document.
 
 ## 5. API boundaries
 
@@ -90,7 +90,7 @@ The former `/api/v1/core/applications/{app_id}/...` route sketches are proposals
 - Browser authorization-code + PKCE remains pending until a provider is selected.
 - No default ADMIN account and no hard-coded password.
 - No client-side role writes or role/membership administration endpoint is exposed.
-- Deny-by-default, application-scoped RBAC is implemented. ABAC attribute policies remain pending.
+- Deny-by-default, application-scoped RBAC is implemented. Fail-closed ABAC is enforced after RBAC for CORE registry `registry:read` and `registry:manage`; other resource families remain pending until their attributes and policies are defined.
 - Privileged actions require explicit scopes and server-side policy evaluation.
 - Session/token lifetime, revocation, MFA and recovery policy must be documented before production.
 - Human approval is required for ownership transfer, permission elevation, bulk export/deletion, security-policy changes and production changes.
@@ -119,7 +119,7 @@ No customer, patient, student, appointment, clinical, educational or other busin
 - audit logging with secret and personal-data redaction;
 - no credentials in logs, API responses or source control;
 - TLS at every non-local network boundary;
-- pinned backend requirements and automated Python/JavaScript vulnerability scans; frontend lockfile/reproducible npm installation remains pending;
+- pinned backend requirements, a committed frontend npm lockfile, reproducible `npm ci`, and automated Python/JavaScript vulnerability scans;
 - backup encryption and restore drills;
 - separate development, staging and production configurations.
 
