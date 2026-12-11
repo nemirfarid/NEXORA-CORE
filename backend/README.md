@@ -63,7 +63,7 @@ Current identity (requires OIDC): http://127.0.0.1:8000/api/v1/me
 - The CORE module registry stores metadata only; it is not a home for BEAUTIZY, MEDIZY or ILMIZY business records.
 - Registry CRUD requires a Principal, an application slug and a specific permission. The internal application ID is resolved server-side.
 - Every registry query is constrained by both the module ID and the authorized application ID.
-- PostgreSQL migration `0003_app_modules` enables and forces row-level security on `application_modules`. The repository sets a transaction-local scope only after permission verification.
+- PostgreSQL migrations `0003_app_modules` and `0004_audit_events` enable and force row-level security on the module registry and audit log. The repositories set a transaction-local scope only after permission verification.
 - GitHub Actions starts a PostgreSQL service, migrates it, provisions a restricted non-owner application role, and exercises the RLS policy.
 - Future app-owned tables must receive equivalent scope enforcement and RLS policies where suitable.
 
