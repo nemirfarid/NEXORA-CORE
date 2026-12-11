@@ -21,7 +21,7 @@ router = APIRouter(prefix="/applications/{application_slug}/modules", tags=["app
 
 _FORBIDDEN_CONFIG_KEY_PARTS = (
     "secret", "password", "credential", "token", "api_key", "apikey",
-    "private_key", "authorization", "cookie", "client_secret",
+    "private_key", "privatekey", "passwd", "pwd", "authorization", "cookie", "client_secret",
 )
 
 
@@ -31,7 +31,11 @@ def _validate_safe_config(value: Any, depth: int = 0) -> None:
     if isinstance(value, dict):
         for key, child in value.items():
             normalized = str(key).lower().replace("-", "_")
-            if any(part in normalized for part in _FORBIDDEN_CONFIG_KEY_PARTS):
+            compact = normalized.replace("_", "")
+            if any(
+                part in normalized or part.replace("_", "") in compact
+                for part in _FORBIDDEN_CONFIG_KEY_PARTS
+            ):
                 raise ValueError("config_json must not contain credential-like keys")
             _validate_safe_config(child, depth + 1)
     elif isinstance(value, list):
