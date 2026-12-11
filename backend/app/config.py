@@ -19,9 +19,20 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "staging", "production"] = "development"
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"])
-    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"\n    database_url: str = "sqlite:///./nexora_core.db"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    database_url: str = "sqlite:///./nexora_core.db"
 
-    @field_validator("database_url")\n    @classmethod\n    def validate_database_url(cls, url: str) -> str:\n        parsed = urlsplit(url)\n        if parsed.scheme not in {"sqlite", "postgresql+psycopg"}:\n            raise ValueError("DATABASE_URL must use sqlite or postgresql+psycopg")\n        if parsed.scheme == "postgresql+psycopg" and not parsed.hostname:\n            raise ValueError("PostgreSQL DATABASE_URL must include a host")\n        return url\n\n    @field_validator("api_v1_prefix")
+    @field_validator("database_url")
+    @classmethod
+    def validate_database_url(cls, url: str) -> str:
+        parsed = urlsplit(url)
+        if parsed.scheme not in {"sqlite", "postgresql+psycopg"}:
+            raise ValueError("DATABASE_URL must use sqlite or postgresql+psycopg")
+        if parsed.scheme == "postgresql+psycopg" and not parsed.hostname:
+            raise ValueError("PostgreSQL DATABASE_URL must include a host")
+        return url
+
+    @field_validator("api_v1_prefix")
     @classmethod
     def validate_api_prefix(cls, prefix: str) -> str:
         if not prefix.startswith("/") or prefix == "/" or prefix.endswith("/") or "//" in prefix:
@@ -51,8 +62,10 @@ class Settings(BaseSettings):
         return cleaned
 
     @model_validator(mode="after")
-    def validate_production_origins(self):
+    def validate_production_configuration(self):
         if self.app_env == "production":
+            if not self.database_url.startswith("postgresql+psycopg://"):
+                raise ValueError("Production requires a PostgreSQL DATABASE_URL")
             for origin in self.cors_origins:
                 parsed = urlsplit(origin)
                 if parsed.scheme != "https" or parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
