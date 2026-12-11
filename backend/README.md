@@ -1,4 +1,4 @@
-# NEXORA CORE API — Lots 1 to 4 (foundation)
+# NEXORA CORE API — Lots 1 to 5 (foundation)
 
 The backend foundation includes FastAPI, SQLAlchemy/Alembic persistence, provider-neutral OIDC token verification, application-scoped RBAC, and an isolated CORE module registry.
 
@@ -66,6 +66,14 @@ Current identity (requires OIDC): http://127.0.0.1:8000/api/v1/me
 - PostgreSQL migration `0003_app_modules` enables and forces row-level security on `application_modules`. The repository sets a transaction-local scope only after permission verification.
 - GitHub Actions starts a PostgreSQL service, migrates it, provisions a restricted non-owner application role, and exercises the RLS policy.
 - Future app-owned tables must receive equivalent scope enforcement and RLS policies where suitable.
+
+## Audit and governance
+
+- Successful module creation, update and deletion write server-generated audit events in the same database transaction.
+- Audit metadata is allowlisted; arbitrary payloads, tokens and credentials are excluded.
+- SQLite and PostgreSQL triggers reject audit-event UPDATE and DELETE.
+- PostgreSQL RLS scopes audit rows to the authorized application.
+- High-impact operations are not exposed until a human-approval workflow exists.
 
 ## Remaining work
 
