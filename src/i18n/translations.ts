@@ -49,6 +49,7 @@ export interface TranslationDictionary {
     coreContextInactive: string;
     coreContextApplications: string;
     coreContextNoApplications: string;
+    coreContextModuleCount: string;
     coreContextUnavailable: string;
   };
   dashboard: {
@@ -238,6 +239,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextInactive: 'Enregistrée mais inactive',
       coreContextApplications: 'Applications autorisées',
       coreContextNoApplications: 'Aucune appartenance active',
+      coreContextModuleCount: 'modules',
       coreContextUnavailable: 'Contexte CORE indisponible',
     },
     dashboard: {
@@ -473,6 +475,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextInactive: 'Registered but inactive',
       coreContextApplications: 'Authorized applications',
       coreContextNoApplications: 'No active memberships',
+      coreContextModuleCount: 'modules',
       coreContextUnavailable: 'CORE context unavailable',
     },
     dashboard: {
@@ -707,6 +710,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextInactive: 'مسجلة لكنها غير نشطة',
       coreContextApplications: 'التطبيقات المصرح بها',
       coreContextNoApplications: 'لا توجد عضويات نشطة',
+      coreContextModuleCount: 'وحدات',
       coreContextUnavailable: 'سياق النواة غير متاح',
     },
     dashboard: {
