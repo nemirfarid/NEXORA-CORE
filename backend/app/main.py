@@ -2,12 +2,15 @@ import logging
 import re
 import uuid
 from contextlib import asynccontextmanager
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.auth.dependencies import get_current_principal
+from app.auth.oidc import AuthenticatedPrincipal
 from app.config import Settings, get_settings
 from app.db.session import build_engine, build_session_factory
 
@@ -38,13 +41,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.state.engine = engine
     application.state.session_factory = build_session_factory(engine)
+    application.state.settings = config
 
     application.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "HEAD", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Request-ID"],
+        allow_headers=["Content-Type", "X-Request-ID", "Authorization"],
         expose_headers=["X-Request-ID"],
     )
 
@@ -98,6 +102,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "service": "nexora-core-api",
             "version": config.app_version,
             "environment": config.app_env,
+        }
+
+    @application.get(f"{config.api_v1_prefix}/me", tags=["identity"])
+    def current_identity(
+        principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    ):
+        return {
+            "authenticated": True,
+            "issuer": principal.issuer,
+            "subject": principal.subject,
         }
 
     return application
