@@ -2,7 +2,7 @@ import type {
   ApiErrorCode,
   ApiResult,
   CoreContext,
-  CoreRegistry,
+  CoreRegistry,\n  CoreAuditResponse,
   CreateApplicationInput,
   CreateDemoUserInput,
   CreateIntegrationInput,
@@ -132,6 +132,11 @@ export class HttpKernelService implements IKernelApiContract {
 
   getCoreRegistry(): Promise<ApiResult<CoreRegistry>> {
     return this.request('/api/v1/core/registry');
+  }
+
+  getCoreAuditEvents(applicationSlug: string, limit = 50): Promise<ApiResult<CoreAuditResponse>> {
+    const query = new URLSearchParams({ application_slug: applicationSlug, limit: String(limit) });
+    return this.request(`/api/v1/core/audit-events?${query.toString()}`);
   }
 
   getSnapshot(): Promise<ApiResult<KernelSnapshot>> {
