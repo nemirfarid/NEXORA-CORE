@@ -153,3 +153,15 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - This is a wording/safety-boundary correction only. It does not create a server snapshot endpoint, change the demo dataset, or claim full frontend migration. The authenticated context endpoint remains the only server-backed frontend data currently exposed.
 
 - API-mode frontend follow-up: commits `eccbb9e9a7adb82e3c0cc76f82eb225e0b1247ad`, `3e0065fee9c0e95e0b6a48da1e3a8db2f70b6488` and `eb69cbbe59386b1a87864b740d082677f64d1a13` expose the selected backend mode, suppress the demo banner in API mode, and display a localized FR/AR/EN context-only message when `/api/v1/core/snapshot` is not available. The API mode still does not silently load local demo data. CI evidence is pending for these commits.
+
+
+## CORE registry read endpoint — 2026-12-11
+
+- Added authenticated `GET /api/v1/core/registry` returning contract `nexora.core.registry.v1`.
+- The endpoint includes only active memberships with `registry:read`, and sets PostgreSQL transaction-local application scope before querying each app's modules.
+- The DTO intentionally omits `config_json`, business records, identities, roles, secrets and cross-application data.
+- Added regression tests for permission-filtered app visibility, config omission and inactive identity behavior.
+- Frontend defines a separate typed DTO, calls the endpoint in API mode, and renders the authorized registry as server data without casting it into demo snapshot types.
+- Legacy integrations, users, roles, audit, alerts and settings remain unavailable in API mode pending dedicated contracts.
+- Implementation commits: `0120a8c2410a8923c146cea507fa9249bf7f0ab8`, `356a14a9779e29a1c98bf020ba624cc311580680`, `5938db9a9f0a8798b9f4e0acd74c0aa8e59d3783`, `b36d66d9d2878912460730e873893133d3f321f0`, `a9b36f1d19d0b3da102b791767d260d09f187908`, `b7cfc11efaecd377e6d52ddd3dffff94e65018a2`, `7e262ceed33ee095513b83d3bddda17d2eecbcb6`, `8386f0d55ac43d960a8e7ce23317332109452a15`.
+- CI validation pending for this implementation.
