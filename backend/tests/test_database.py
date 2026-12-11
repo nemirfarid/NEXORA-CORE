@@ -161,8 +161,27 @@ def test_alembic_forward_migrations_preserve_existing_authorization_data(tmp_pat
                 ).scalar_one()
                 assert actual == expected_value
 
-            assert connection.execute(text("SELECT count(*) FROM membership_roles")).scalar_one() == 1
-            assert connection.execute(text("SELECT count(*) FROM role_permissions")).scalar_one() == 1
+            assert connection.execute(
+                text(
+                    "SELECT identity_id, application_id FROM memberships "
+                    "WHERE id = :membership_id"
+                ),
+                {"membership_id": "membership-historical-1"},
+            ).one() == ("identity-historical-1", "app-historical-1")
+            assert connection.execute(
+                text(
+                    "SELECT membership_id, role_id FROM membership_roles "
+                    "WHERE membership_id = :membership_id"
+                ),
+                {"membership_id": "membership-historical-1"},
+            ).one() == ("membership-historical-1", "role-historical-1")
+            assert connection.execute(
+                text(
+                    "SELECT role_id, permission_id FROM role_permissions "
+                    "WHERE role_id = :role_id"
+                ),
+                {"role_id": "role-historical-1"},
+            ).one() == ("role-historical-1", "permission-historical-1")
             assert connection.execute(text("SELECT count(*) FROM application_modules")).scalar_one() == 0
             assert connection.execute(text("SELECT count(*) FROM audit_events")).scalar_one() == 0
     finally:
