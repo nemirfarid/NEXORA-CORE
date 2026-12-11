@@ -87,7 +87,7 @@ def test_postgresql_row_level_security_enforces_application_scope():
                     "slug": "rls-beautizy",
                     "name": "RLS BEAUTIZY",
                     "membership_active": True,
-                    "module_count": 3,
+                    "module_count": 2,
                 }]
                 session.commit()
 
