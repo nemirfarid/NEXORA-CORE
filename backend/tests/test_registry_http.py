@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+import pytest
 
 from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
@@ -187,13 +188,14 @@ def test_registry_http_rejects_empty_or_null_patch(tmp_path):
 
 
 
-def test_registry_http_rejects_credential_like_config_keys(tmp_path):
+@pytest.mark.parametrize("unsafe_key", ["api_token", "privateKey", "private_key", "clientSecret", "passwd", "pwd"])
+def test_registry_http_rejects_credential_like_config_keys(tmp_path, unsafe_key):
     client, application = build_client(tmp_path)
     try:
         response = client.post("/api/v1/applications/beautizy/modules", json={
             "module_key": "unsafe-config",
             "display_name": "Unsafe",
-            "config_json": {"nested": {"api_token": "must-not-be-stored"}},
+            "config_json": {"nested": {unsafe_key: "must-not-be-stored"}},
         })
         assert response.status_code == 422
     finally:
