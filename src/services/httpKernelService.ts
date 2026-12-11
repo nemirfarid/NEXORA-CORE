@@ -50,7 +50,17 @@ export class HttpKernelService implements IKernelApiContract {
     baseUrl: string,
     private readonly getAccessToken: AccessTokenProvider,
   ) {
-    this.baseUrl = baseUrl.trim().replace(/\/+$/, '');
+    const candidate = baseUrl.trim().replace(/\/+$/, '');
+    try {
+      const parsed = new URL(candidate);
+      const allowedProtocol = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      const secureInProduction = !import.meta.env.PROD || parsed.protocol === 'https:';
+      this.baseUrl = allowedProtocol && secureInProduction && !parsed.username && !parsed.password
+        ? candidate
+        : '';
+    } catch {
+      this.baseUrl = '';
+    }
   }
 
   private async request<T>(
