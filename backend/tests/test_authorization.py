@@ -89,3 +89,42 @@ def test_disabled_application_denies_permission(tmp_path):
                 assert exc.status_code == 403
     finally:
         engine.dispose()
+
+
+def test_membership_role_is_scoped_to_one_application(tmp_path):
+    database = tmp_path / "scope.sqlite"
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    Base.metadata.create_all(engine)
+    factory = build_session_factory(engine)
+    try:
+        with factory() as session:
+            identity = Identity(issuer="https://issuer.example", subject="user-789")
+            app_a = Application(slug="beautizy", name="BEAUTIZY")
+            app_b = Application(slug="medizy", name="MEDIZY")
+            permission = Permission(code="records:read", description="Read records")
+            role = Role(code="records_reader")
+            session.add_all([identity, app_a, app_b, permission, role])
+            session.flush()
+            membership_a = Membership(identity_id=identity.id, application_id=app_a.id)
+            membership_b = Membership(identity_id=identity.id, application_id=app_b.id)
+            session.add_all([membership_a, membership_b])
+            session.flush()
+            session.add_all([
+                MembershipRole(membership_id=membership_a.id, role_id=role.id),
+                RolePermission(role_id=role.id, permission_id=permission.id),
+            ])
+            session.commit()
+
+        with factory() as session:
+            from app.auth.oidc import AuthenticatedPrincipal
+            from fastapi import HTTPException
+
+            principal = AuthenticatedPrincipal("https://issuer.example", "user-789")
+            assert require_permission("beautizy", "records:read")(principal, session).subject == "user-789"
+            try:
+                require_permission("medizy", "records:read")(principal, session)
+                assert False, "A BEAUTIZY membership must not grant MEDIZY access"
+            except HTTPException as exc:
+                assert exc.status_code == 403
+    finally:
+        engine.dispose()
