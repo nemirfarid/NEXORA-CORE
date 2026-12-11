@@ -42,13 +42,13 @@ Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is ch
 Acceptance: authentication and permission primitives are implemented and unit-tested. The lot is **not complete** until an identity provider is selected and connected, PKCE is implemented, administrative provisioning is controlled, and ABAC/revocation tests pass.
 
 ## Lot 4 — Isolation proof
-- [ ] Apply app scope to every app-owned repository operation.
-- [ ] Add database constraints and PostgreSQL row-level security where suitable.
-- [ ] Test direct object reference attacks and forged app IDs.
-- [ ] Test cross-app denial for list, read, create, update, delete and export.
-- [ ] Verify core metadata routes cannot expose business payloads.
+- [x] Apply explicit application scope to every app-owned repository operation currently implemented (CORE module registry).
+- [ ] Add PostgreSQL row-level security where suitable; relational constraints and foreign keys are already present.
+- [x] Test direct object-reference attacks against module IDs; forged application IDs are not accepted by repository APIs.
+- [x] Test cross-app denial for module list, read, create, update and delete.
+- [ ] Test export isolation and verify future HTTP registry routes cannot expose business payloads.
 
-Acceptance: automated negative tests prove isolation; no release based only on UI filtering.
+Acceptance: initial repository-level isolation proof is green (36 CI tests). Lot 4 remains open for PostgreSQL RLS, export tests and HTTP route verification.
 
 ## Lot 5 — Governance and audit
 - [ ] Generate audit events on the server after authorized actions.
@@ -89,4 +89,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 
 - Working branch: `work/technical-foundation-v0.2`.
 - Latest Lot 3 checkpoint: provider-neutral OIDC RS256 verifier, `/api/v1/me`, identity/application/membership/role/permission schema, and app-scoped authorization dependency.
+- Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. See `docs/MODELE_ISOLATION_V0.3.md`.
 - No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
