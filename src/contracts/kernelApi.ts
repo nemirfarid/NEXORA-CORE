@@ -31,6 +31,7 @@ export interface CoreContext {
     slug: string;
     name: string;
     membership_active: true;
+    module_count: number | null;
   }>;
 }
 
