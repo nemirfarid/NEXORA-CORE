@@ -75,6 +75,35 @@ export interface CoreAuditResponse {
   events: CoreAuditEvent[];
 }
 
+export interface CoreUserRecord {
+  identity_id: string;
+  subject: string;
+  identity_active: boolean;
+  membership_id: string;
+  membership_active: boolean;
+  role_codes: string[];
+}
+
+export interface CoreUsersResponse {
+  contract_version: 'nexora.core.users.v1';
+  application_slug: string;
+  users: CoreUserRecord[];
+}
+
+export interface CoreRoleRecord {
+  id: string;
+  code: string;
+  description: string | null;
+  is_system: boolean;
+  permissions: string[];
+}
+
+export interface CoreRolesResponse {
+  contract_version: 'nexora.core.roles.v1';
+  application_slug: string;
+  roles: CoreRoleRecord[];
+}
+
 export interface ApiError {
   code: ApiErrorCode;
   message: string;
@@ -147,6 +176,8 @@ export interface IKernelApiContract {
   getCoreContext?(): Promise<ApiResult<CoreContext>>;
   getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;
   getCoreAuditEvents?(applicationSlug: string, limit?: number): Promise<ApiResult<CoreAuditResponse>>;
+  getCoreUsers?(applicationSlug: string): Promise<ApiResult<CoreUsersResponse>>;
+  getCoreRoles?(applicationSlug: string): Promise<ApiResult<CoreRolesResponse>>;
   registerApplication(input: CreateApplicationInput): Promise<ApiResult<RegisteredApplication>>;
   registerModule(input: CreateModuleInput): Promise<ApiResult<RegisteredModule>>;
   registerIntegration(input: CreateIntegrationInput): Promise<ApiResult<IntegrationContract>>;
