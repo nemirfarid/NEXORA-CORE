@@ -1,6 +1,6 @@
-# NEXORA CORE API — Lots 1, 2 & 3
+# NEXORA CORE API — Lots 1 to 4 (foundation)
 
-The backend foundation includes FastAPI, SQLAlchemy/Alembic persistence, provider-neutral OIDC token verification and application-scoped role/permission checks.
+The backend foundation includes FastAPI, SQLAlchemy/Alembic persistence, provider-neutral OIDC token verification, application-scoped RBAC, and an isolated CORE module registry.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ From the `backend` directory:
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 python -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
@@ -58,6 +58,15 @@ Current identity (requires OIDC): http://127.0.0.1:8000/api/v1/me
 - There is no default administrator, seeded role, self-service role assignment or client-side role mutation.
 - The role/permission assignment API and administrative approval workflow are intentionally not exposed yet.
 
-## Scope not yet implemented
+## Application isolation
 
-Identity-provider selection and registration, role administration, audit logging of privilege changes, ABAC attributes, PostgreSQL integration tests, production backups, deployment and secret-manager integration remain future work. A successful unit test does not certify a live identity provider or production environment.
+- The CORE module registry stores metadata only; it is not a home for BEAUTIZY, MEDIZY or ILMIZY business records.
+- Registry CRUD requires a Principal, an application slug and a specific permission. The internal application ID is resolved server-side.
+- Every registry query is constrained by both the module ID and the authorized application ID.
+- PostgreSQL migration `0003_app_modules` enables and forces row-level security on `application_modules`. The repository sets a transaction-local scope only after permission verification.
+- GitHub Actions starts a PostgreSQL service, migrates it, provisions a restricted non-owner application role, and exercises the RLS policy.
+- Future app-owned tables must receive equivalent scope enforcement and RLS policies where suitable.
+
+## Remaining work
+
+Identity-provider selection and browser PKCE, administrative role provisioning, ABAC attributes, audit logging of privilege changes, RLS for future app-owned tables, export isolation, PostgreSQL backup/restore, deployment and secret-manager integration remain future work. A green CI run is evidence for the tested scope only; it is not production certification.
