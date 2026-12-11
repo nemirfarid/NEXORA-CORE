@@ -1,6 +1,7 @@
 import type {
   ApiErrorCode,
   ApiResult,
+  CoreContext,
   CreateApplicationInput,
   CreateDemoUserInput,
   CreateIntegrationInput,
@@ -122,6 +123,10 @@ export class HttpKernelService implements IKernelApiContract {
     } catch {
       return failure('NETWORK_ERROR', 'API_NETWORK_ERROR');
     }
+  }
+
+  getCoreContext(): Promise<ApiResult<CoreContext>> {
+    return this.request('/api/v1/core/context');
   }
 
   getSnapshot(): Promise<ApiResult<KernelSnapshot>> {
