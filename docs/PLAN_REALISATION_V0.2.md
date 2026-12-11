@@ -198,3 +198,14 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Added HTTP tests for authenticated access, permission denial across applications, bounded limit, and response minimization.
 - Implementation commits: `c8d11dde910c45d9729ae88efd75ab84bf9d2537`, `c506ae126b91f41f8b8b806d42b7e0c2656d6b42`.
 - CI validation pending; no test/build pass is claimed until workflows complete.
+
+
+## Frontend audit screen — 2026-12-11
+
+- Implemented a typed frontend contract for `nexora.core.audit.v1` and an authenticated HTTP adapter for `GET /api/v1/core/audit-events?application_slug=...&limit=50`.
+- API-mode Audit now uses a dedicated server-backed screen. The application selector is populated only from the authenticated CORE registry; the user must select an application explicitly. No slug, permission or identity is inferred.
+- The screen renders the authorized event page, provides CSV export, and handles loading, empty, API/network and permission-denied states. French, English and Arabic strings are included.
+- The demo Audit screen and its local sample data remain available only in demo mode; API mode no longer passes the demo snapshot audit log to the Audit component.
+- Implementation commits: `eecaa950c2a7b03842cf1e05f897ebf9345029d4` (screen), `34b6ab9c0647e9017766d40c2dda279145ff6386` (localization), `8b241d60b5fbdd1a4fbce02728350ec63e176a31` (API routing), `94f4a0209e75405f722a64fc05b5974071598d1f` (documentation). Contract and HTTP adapter commits precede these changes.
+- CI for this frontend integration is running. The Security Audit passed for the screen commit, while Backend CI and subsequent commit validations are still in progress. Do not treat this lot as validated until the latest PR-head runs complete.
+- This remains a read-only integration, not production readiness. No identity provider, permission grants, deployment, or ecosystem app repository was changed.
