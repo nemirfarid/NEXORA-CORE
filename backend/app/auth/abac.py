@@ -1,8 +1,10 @@
-"""Fail-closed ABAC policy evaluator.
+"""Fail-closed ABAC policy evaluator for CORE registry authorization.
 
-This module is intentionally not wired into HTTP routes yet. It evaluates only
-server-loaded authorization facts and persisted resource scope; callers must
-never construct trusted attributes from request payloads.
+The evaluator is invoked by the authorization layer for registry read/manage
+operations after RBAC. It evaluates only server-loaded authorization facts and
+persisted resource scope; callers must never construct trusted attributes from
+request payloads. Other permission families remain RBAC-only until their
+resource attributes and policies are explicitly designed.
 """
 from dataclasses import dataclass
 from datetime import datetime, timezone
