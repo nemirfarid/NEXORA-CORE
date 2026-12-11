@@ -57,6 +57,24 @@ export interface CoreRegistry {
   applications: CoreRegistryApplication[];
 }
 
+export interface CoreAuditEvent {
+  id: string;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  outcome: string;
+  actor_subject: string;
+  request_id: string | null;
+  metadata: Record<string, unknown>;
+  occurred_at: string | null;
+}
+
+export interface CoreAuditResponse {
+  contract_version: 'nexora.core.audit.v1';
+  application_slug: string;
+  events: CoreAuditEvent[];
+}
+
 export interface ApiError {
   code: ApiErrorCode;
   message: string;
@@ -127,7 +145,7 @@ export interface ApiContractEndpointSpec {
 export interface IKernelApiContract {
   getSnapshot(): Promise<ApiResult<KernelSnapshot>>;
   getCoreContext?(): Promise<ApiResult<CoreContext>>;
-  getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;
+  getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;\n  getCoreAuditEvents?(applicationSlug: string, limit?: number): Promise<ApiResult<CoreAuditResponse>>;
   registerApplication(input: CreateApplicationInput): Promise<ApiResult<RegisteredApplication>>;
   registerModule(input: CreateModuleInput): Promise<ApiResult<RegisteredModule>>;
   registerIntegration(input: CreateIntegrationInput): Promise<ApiResult<IntegrationContract>>;
