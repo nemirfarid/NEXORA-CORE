@@ -266,3 +266,12 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Écarts documentés : absence de jeu historique pré-rempli dans le test de migration, absence de RLS workflow (les tables workflow n'existent pas), politique de conservation à distinguer des cascades historiques existantes et downgrade avec données métier non qualifié.
 - Matrice de dix tests futurs définie pour la conservation des données, les deux moteurs, l'idempotence, l'isolation RLS, l'append-only, les suppressions et la restauration.
 - Revue documentaire uniquement ; aucun test, migration, modèle, endpoint, rôle, permission, grant, identité, membership ou donnée de production n'a été modifié. Aucun dépôt applicatif n'a été touché.
+
+
+## Test de conservation des données de migration — 2026-12-11
+
+- Ajout d'un test SQLite isolé qui applique Alembic jusqu'à `0002_identity_authz`, insère un jeu synthétique lié (application, identité, rôle, permission, membership et associations), puis applique les migrations suivantes jusqu'à `head`.
+- Le test vérifie que les enregistrements et relations historiques sont toujours présents et inchangés après l'ajout des tables modules et audit. Il confirme également que les nouvelles tables sont créées sans données artificielles.
+- Le test utilise exclusivement une base temporaire pytest ; aucune base de production ou de développement partagée n'est ouverte. Il n'effectue aucun downgrade sur des données pré-remplies.
+- Commit de test : `673fbd309fd693814380c2e19bd5d9d9651d1c52`. La validation CI de ce nouveau commit est en attente de résultat ; ne pas considérer le test comme passé avant les workflows correspondants.
+- Le test PostgreSQL équivalent n'est pas ajouté dans ce lot : la suite existante utilise un rôle runtime restreint et un environnement PostgreSQL CI, mais l'étendre correctement à un scénario de migration historique demande un harness dédié et une validation des privilèges de migration. Aucun test PostgreSQL factice ou silencieusement ignoré n'est ajouté.
