@@ -95,6 +95,7 @@ assert_query "SELECT count(*) FROM audit_events WHERE action='restore.probe'" "1
 psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
 GRANT USAGE ON SCHEMA public TO nexora_app;
 GRANT SELECT ON application_modules, audit_events TO nexora_app;
+GRANT INSERT ON application_modules TO nexora_app;
 BEGIN;
 SET LOCAL ROLE nexora_app;
 DO $restore_check$
@@ -112,6 +113,32 @@ BEGIN
   IF (SELECT count(*) FROM audit_events) <> 1 THEN
     RAISE EXCEPTION 'runtime role cannot read the restored audit event in its application scope';
   END IF;
+
+  INSERT INTO application_modules (
+    id, application_id, module_key, display_name, is_enabled, config_json
+  ) VALUES (
+    '00000000-0000-4000-8000-000000000004',
+    '00000000-0000-4000-8000-000000000001',
+    'restore-scope-write-probe', 'Restore scope write probe', true, '{}'
+  );
+  IF (SELECT count(*) FROM application_modules WHERE module_key='restore-scope-write-probe') <> 1 THEN
+    RAISE EXCEPTION 'runtime role cannot insert a module in its application scope';
+  END IF;
+
+  BEGIN
+    INSERT INTO application_modules (
+      id, application_id, module_key, display_name, is_enabled, config_json
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000005',
+      '00000000-0000-4000-8000-000000000099',
+      'restore-cross-app-write-probe', 'Cross-app write probe', true, '{}'
+    );
+    RAISE EXCEPTION 'runtime role unexpectedly inserted a module for another application';
+  EXCEPTION
+    WHEN insufficient_privilege THEN
+      NULL;
+  END;
+
   PERFORM set_config('app.current_application_id', '00000000-0000-4000-8000-000000000099', true);
   IF (SELECT count(*) FROM application_modules) <> 0 THEN
     RAISE EXCEPTION 'runtime role can read another application module';
