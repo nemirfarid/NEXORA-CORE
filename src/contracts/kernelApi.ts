@@ -116,6 +116,14 @@ export interface IKernelApiContract {
 
 export const FUTURE_API_CONTRACT_SPEC: ApiContractEndpointSpec[] = [
   {
+    id: 'ep-core-context',
+    method: 'GET',
+    path: '/api/v1/core/context',
+    scope: 'core.context.read',
+    summary: 'Read the authenticated caller identity state and active application memberships.',
+    isolationGuarantee: 'Returns only the caller identity and enabled app memberships; no provisioning or business data.',
+  },
+  {
     id: 'ep-kernel-snapshot',
     method: 'GET',
     path: '/api/v1/core/snapshot',
