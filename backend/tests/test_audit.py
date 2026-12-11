@@ -222,3 +222,25 @@ def test_audit_repository_discards_malformed_request_ids(tmp_path):
             assert valid is not None and valid.request_id == "R" * 64
     finally:
         engine.dispose()
+
+
+def test_audit_metadata_enforces_identifier_and_collection_boundaries():
+    safe = sanitize_audit_metadata({
+        "module_key": "m" + "a" * 99,
+        "reason_code": "r" * 64,
+        "approval_reference": "A" * 80,
+        "changed_fields": ["display_name"] * 25,
+    })
+    assert safe == {
+        "module_key": "m" + "a" * 99,
+        "reason_code": "r" * 64,
+        "approval_reference": "A" * 80,
+        "changed_fields": ["display_name"],
+    }
+
+    rejected = sanitize_audit_metadata({
+        "module_key": "m" + "a" * 100,
+        "reason_code": "r" * 65,
+        "approval_reference": "A" * 81,
+    })
+    assert rejected == {}
