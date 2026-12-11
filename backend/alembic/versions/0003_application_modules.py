@@ -1,4 +1,4 @@
-"""Add application module registry metadata.
+"""Add application module registry metadata and PostgreSQL row-level security.
 
 Revision ID: 0003_app_modules
 Revises: 0002_identity_authz
@@ -33,7 +33,23 @@ def upgrade() -> None:
     )
     op.create_index("ix_application_modules_application_id", "application_modules", ["application_id"])
 
+    if op.get_bind().dialect.name == "postgresql":
+        op.execute("ALTER TABLE application_modules ENABLE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE application_modules FORCE ROW LEVEL SECURITY")
+        op.execute(
+            """
+            CREATE POLICY application_modules_app_scope
+            ON application_modules
+            USING (application_id = current_setting('app.current_application_id', true))
+            WITH CHECK (application_id = current_setting('app.current_application_id', true))
+            """
+        )
+
 
 def downgrade() -> None:
+    if op.get_bind().dialect.name == "postgresql":
+        op.execute("DROP POLICY IF EXISTS application_modules_app_scope ON application_modules")
+        op.execute("ALTER TABLE application_modules NO FORCE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE application_modules DISABLE ROW LEVEL SECURITY")
     op.drop_index("ix_application_modules_application_id", table_name="application_modules")
     op.drop_table("application_modules")
