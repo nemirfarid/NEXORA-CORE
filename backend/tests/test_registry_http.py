@@ -245,3 +245,30 @@ def test_role_and_membership_administration_endpoints_are_not_exposed(tmp_path):
     finally:
         client.close()
         application.state.engine.dispose()
+
+@pytest.mark.parametrize("suspended_record", ["identity", "application"])
+def test_registry_http_denies_when_identity_or_application_is_suspended(tmp_path, suspended_record):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        assert client.get(base).status_code == 200
+
+        with application.state.session_factory() as session:
+            if suspended_record == "identity":
+                record = session.scalar(select(Identity))
+                assert record is not None
+                record.is_active = False
+            else:
+                record = session.scalar(
+                    select(Application).where(Application.slug == "beautizy")
+                )
+                assert record is not None
+                record.is_enabled = False
+            session.commit()
+
+        denied = client.get(base)
+        assert denied.status_code == 403
+        assert denied.json()["detail"] == "Permission denied"
+    finally:
+        client.close()
+        application.state.engine.dispose()
