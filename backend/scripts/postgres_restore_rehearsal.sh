@@ -73,6 +73,12 @@ assert_query "SELECT count(*) FROM pg_class WHERE relname IN ('application_modul
 assert_query "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND ((tablename='application_modules' AND policyname='application_modules_app_scope') OR (tablename='audit_events' AND policyname='audit_events_app_scope')) AND cmd='ALL' AND qual LIKE '%app.current_application_id%' AND with_check LIKE '%app.current_application_id%'" "2"
 assert_query "SELECT count(*) FROM pg_trigger WHERE tgrelid='audit_events'::regclass AND NOT tgisinternal AND tgname IN ('audit_events_no_update','audit_events_no_delete')" "2"
 
+# Verify that the restored runtime connection remains a non-privileged role and
+# cannot mutate identity, membership, role, permission, or application metadata.
+assert_query "SELECT count(*) FROM pg_roles WHERE rolname='nexora_app' AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb" "1"
+assert_query "SELECT count(*) FROM (VALUES ('applications'), ('identities'), ('memberships'), ('roles'), ('permissions'), ('membership_roles'), ('role_permissions')) AS control_table(table_name) WHERE has_table_privilege('nexora_app', format('public.%I', table_name), 'SELECT') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'INSERT') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'UPDATE') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'DELETE') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'TRUNCATE')" "7"
+assert_query "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('applications','identities','memberships','roles','permissions','membership_roles','role_permissions') AND tableowner='nexora_app'" "0"
+
 # Verify append-only behavior survived restoration, not just trigger metadata.
 # PGUSER is the migration/test owner here; the database trigger must still reject
 # mutation even for this privileged role.
