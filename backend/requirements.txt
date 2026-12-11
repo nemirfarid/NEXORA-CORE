@@ -5,3 +5,4 @@ pydantic-settings==2.9.1
 SQLAlchemy==2.0.41
 Alembic==1.16.1
 psycopg[binary]==3.2.9
+PyJWT[crypto]==2.10.1
