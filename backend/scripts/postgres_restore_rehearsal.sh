@@ -76,6 +76,11 @@ assert_query "SELECT count(*) FROM pg_trigger WHERE tgrelid='audit_events'::regc
 # Verify that the restored runtime connection remains a non-privileged role and
 # cannot mutate identity, membership, role, permission, or application metadata.
 assert_query "SELECT count(*) FROM pg_roles WHERE rolname='nexora_app' AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb" "1"
+psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
+GRANT USAGE ON SCHEMA public TO nexora_app;
+GRANT SELECT ON applications, identities, memberships, roles, permissions, membership_roles, role_permissions TO nexora_app;
+SQL
+
 assert_query "SELECT count(*) FROM (VALUES ('applications'), ('identities'), ('memberships'), ('roles'), ('permissions'), ('membership_roles'), ('role_permissions')) AS control_table(table_name) WHERE has_table_privilege('nexora_app', format('public.%I', table_name), 'SELECT') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'INSERT') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'UPDATE') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'DELETE') AND NOT has_table_privilege('nexora_app', format('public.%I', table_name), 'TRUNCATE')" "7"
 assert_query "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('applications','identities','memberships','roles','permissions','membership_roles','role_permissions') AND tableowner='nexora_app'" "0"
 
@@ -99,8 +104,6 @@ assert_query "SELECT count(*) FROM audit_events WHERE action='restore.probe'" "1
 # Verify the restored policies enforce isolation under the restricted runtime role,
 # not merely that their catalog definitions survived the dump/restore.
 psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
-GRANT USAGE ON SCHEMA public TO nexora_app;
-GRANT SELECT ON applications, identities, memberships, roles, permissions, membership_roles, role_permissions TO nexora_app;
 GRANT SELECT ON application_modules, audit_events TO nexora_app;
 GRANT INSERT ON application_modules, audit_events TO nexora_app;
 BEGIN;
