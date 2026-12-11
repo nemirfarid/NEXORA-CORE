@@ -1,0 +1,141 @@
+# NEXORA CORE — Architecture cible v0.2
+
+Status: proposed engineering baseline, not yet implemented or production-approved.
+
+## 1. Product boundary
+
+NEXORA CORE is the control plane for registering and governing independent applications. It stores application metadata, module descriptors, integration contracts, identities/assignments, permissions and governance events.
+
+It is not a shared business-data warehouse. BEAUTIZY, MEDIZY and ILMIZY retain their own repositories, databases, domains, secrets, deployment environments and application-level users.
+
+## 2. Non-negotiable isolation
+
+- Default deny for every cross-application operation.
+- A request must be authenticated and authorized before application scope is resolved.
+- The server derives the permitted app scope from trusted membership/claims; it never trusts a client-supplied `appId` as proof of access.
+- Every app-owned record carries an application scope identifier.
+- Every repository query and mutation is scoped server-side.
+- Database constraints and, where supported, row-level security provide defence in depth.
+- Cross-app access is unavailable by default. Any future exception requires a separately defined, narrow, audited, human-approved contract.
+- The core stores descriptors and governance metadata, not application business records or patient/student/customer payloads.
+
+## 3. Logical architecture
+
+```text
+Browser UI (existing React/TypeScript)
+          |
+          | HTTPS / JSON / versioned API
+          v
+API Gateway / FastAPI application
+          |
+          +-- Identity adapter (OIDC provider; provider selection pending)
+          +-- Authorization policy service (RBAC + app-scoped ABAC)
+          +-- Application registry
+          +-- Module registry
+          +-- Integration contract registry
+          +-- Governance audit service
+          +-- Settings service
+          |
+          v
+Persistence adapter (SQLAlchemy)
+          |
+          +-- SQLite for isolated local development only
+          +-- PostgreSQL for shared/staging/production environments
+```
+
+No Kubernetes, mandatory Docker, paid API, or external integration is required for the first local development milestone.
+
+## 4. Proposed technology baseline
+
+| Layer | Proposed choice | Reason |
+|---|---|---|
+| Frontend | Keep React 19 + TypeScript + Vite | Preserve existing UI |
+| Backend | Python + FastAPI | Typed REST API and OpenAPI |
+| Validation | Pydantic | Request/response validation |
+| Persistence | SQLAlchemy 2 + Alembic | Database portability and migrations |
+| Local database | SQLite | Zero-cost local development |
+| Shared/production database | PostgreSQL | Concurrency, constraints and stronger isolation options |
+| Tests | Pytest; frontend tests selected after runtime audit | Repeatable quality gates |
+| API | REST under `/api/v1` | Explicit versioning |
+| Identity | OIDC-compatible adapter | Avoid inventing a proprietary identity system; provider to be selected |
+| Secrets | Environment/secret manager, never committed | Credential hygiene |
+
+Versions must be pinned and verified against the actual available runtime before implementation. No cloud provider or paid identity service is selected by this document.
+
+## 5. API boundaries
+
+Initial control-plane routes (protected unless explicitly marked health):
+
+- `GET /health/live` — process liveness only; no sensitive information.
+- `GET /health/ready` — readiness check without leaking connection strings.
+- `GET /api/v1/me` — authenticated identity and authorized app scopes.
+- `GET /api/v1/core/applications` — authorized application descriptors.
+- `POST /api/v1/core/applications` — privileged registration.
+- `GET /api/v1/core/applications/{app_id}/modules` — scoped module descriptors.
+- `POST /api/v1/core/applications/{app_id}/modules` — privileged scoped registration.
+- `GET /api/v1/core/applications/{app_id}/integrations` — scoped contract metadata.
+- `POST /api/v1/core/applications/{app_id}/integrations` — privileged contract registration.
+- `GET /api/v1/core/audit-events` — governance audit query with strict permission and filtering.
+- `GET /api/v1/core/settings`, `PATCH /api/v1/core/settings` — privileged settings.
+
+The route list is a contract proposal. It is not evidence that routes exist.
+
+## 6. Identity and authorization
+
+- OIDC authorization-code flow with PKCE for browser sessions once a provider is selected.
+- No default ADMIN account and no hard-coded password.
+- No client-side role writes.
+- RBAC defines capabilities; app-scoped ABAC constrains each capability to authorized application IDs.
+- Privileged actions require explicit scopes and server-side policy evaluation.
+- Session/token lifetime, revocation, MFA and recovery policy must be documented before production.
+- Human approval is required for ownership transfer, permission elevation, bulk export/deletion, security-policy changes and production changes.
+
+## 7. Data model (first bounded context)
+
+- `Application`: immutable UUID, unique code, status, namespace key, policy version, timestamps.
+- `ModuleDescriptor`: UUID, application UUID or CORE scope, key, semantic version, status.
+- `IntegrationContract`: UUID, application UUID, protocol, schema version, target scope, status; no secret values.
+- `Principal`: external identity subject from OIDC; no locally invented password store in the first milestone.
+- `AppMembership`: principal, application, status.
+- `Role` and `Permission`: capability definitions.
+- `RoleAssignment`: principal, role, application scope.
+- `AuditEvent`: server-generated actor, action, resource, app scope, timestamp, outcome, correlation ID; append-only application behaviour.
+
+No customer, patient, student, appointment, clinical, educational or other business payload tables belong in NEXORA CORE.
+
+## 8. Security controls
+
+- deny-by-default authorization;
+- input validation and bounded payload sizes;
+- parameterized database operations;
+- CORS allowlist and secure headers;
+- CSRF protection when cookie-based sessions are used;
+- rate limits for authentication and sensitive writes;
+- audit logging with secret and personal-data redaction;
+- no credentials in logs, API responses or source control;
+- TLS at every non-local network boundary;
+- dependency pinning and vulnerability scanning;
+- backup encryption and restore drills;
+- separate development, staging and production configurations.
+
+## 9. Integration policy
+
+Integrations are registered as metadata first. A real connector is a separate adapter with:
+- least-privilege credentials scoped to one application;
+- explicit request/response schema and version;
+- timeout, retry, idempotency and rate-limit policy;
+- signature validation for webhooks;
+- secret rotation and revocation;
+- audit events without sensitive payloads.
+
+No scraping, credential sharing between ecosystems or cross-app token reuse.
+
+## 10. Migration strategy
+
+1. Keep v0.1 UI and demo service intact.
+2. Add backend in a separate `backend/` directory.
+3. Add API client adapter behind the existing frontend service interface.
+4. Add feature flag/configuration so local demo mode remains available.
+5. Migrate only registry metadata after backup and explicit review.
+6. Do not migrate or connect business data from BEAUTIZY, MEDIZY or ILMIZY.
+7. Switch to API mode only after all acceptance tests pass.
