@@ -225,3 +225,16 @@ The first frontend CI attempts on intermediate commits identified a malformed im
 - The pre-existing fictitious user directory and illustrative role matrix remain unchanged and are shown only in demo mode. API mode no longer attempts to load or display the demo snapshot for Users or Roles.
 - Added `docs/API_CORE_USERS_ROLES_V1.md` with the route, DTO, authorization and provisioning boundaries.
 - Validation on final implementation/documentation head `a2162402325fd271c8717606deeb5f6612cd00da`: Backend CI passed on push run `48877755012` and PR run `48877763000`; frontend type-check/build, backend tests, PostgreSQL migrations and backup/restore rehearsal passed. Security Audit passed on push run `48877755011` and PR run `48877763023` (Gitleaks and Python/JavaScript dependency audits). No production OIDC provider, administrative approval process, production grants, deployment or ecosystem application repository has been configured or changed.
+
+
+## Identity access governance — design baseline (2026-12-11)
+
+- [x] Inspect the current identity, membership, role, permission, membership-role and append-only audit schema.
+- [x] Document the missing access-request lifecycle, approval actors, decision history, revocation metadata and idempotency controls.
+- [x] Define fail-closed governance invariants, separation of duties, anti-self-approval, least privilege, transaction/audit requirements and abuse-case acceptance tests.
+- [ ] Select and configure an OIDC provider and define a verified identity lifecycle.
+- [ ] Approve the application-scoped approver model and role eligibility policy.
+- [ ] Implement access-request schema, migration, RLS and append-only workflow history.
+- [ ] Implement and test request, decision, provisioning and revocation services/routes as separate guarded operations.
+
+Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentation-only checkpoint; no schema, route, permission, identity, membership, grant, OIDC setting or deployment was changed. Existing read-only Users/Roles APIs remain read-only.
