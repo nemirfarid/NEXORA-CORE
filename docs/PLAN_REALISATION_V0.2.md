@@ -134,3 +134,11 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Backend CI passed on push run `48869772148` and PR run `48869776156`: PostgreSQL initialization, migrations, restricted-role provisioning, backend tests, restore rehearsal, frontend lockfile/type-check/build all succeeded.
 - Security Audit passed on push run `48869772065` and PR run `48869776015`: Gitleaks, Python dependency audit and JavaScript dependency audit all succeeded.
 - This maintenance changes workflow action versions only; it does not change application runtime behavior. The PR remains draft and all external identity, provisioning, production recovery and release-readiness gates remain open.
+
+## Registry authorization regression coverage — 2026-12-11
+
+- Added HTTP integration regression cases proving that a previously authorized registry caller is denied immediately when the persisted identity is deactivated or the application is disabled. Existing membership-revocation coverage remains in place.
+- Code/test commit: `7681618de2b7fdd6058f5919886d9642a183660b`.
+- Backend CI passed on push run `48870484047` and PR run `48870488030`; PR test job reports `91 passed` and the PostgreSQL 16 migration + custom-format backup/restore rehearsal passed. Frontend lockfile, TypeScript and Vite build checks passed in both workflows.
+- Security Audit passed on push run `48870484099` and PR run `48870488036` (Gitleaks, Python and JavaScript dependency audits).
+- This adds regression coverage only; no identity provider, provisioning endpoint, new role-grant capability or production configuration was introduced.
