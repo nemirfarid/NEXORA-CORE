@@ -33,3 +33,12 @@ def test_production_requires_https_non_local_origins():
 def test_production_accepts_explicit_https_origin():
     settings = Settings(app_env="production", cors_origins=["https://console.example.dz"])
     assert settings.cors_origins == ["https://console.example.dz"]
+
+def test_production_rejects_sqlite_database():
+    with pytest.raises(ValidationError):
+        Settings(app_env="production", cors_origins=["https://console.example.dz"], database_url="sqlite:///./prod.db")
+
+
+def test_unknown_database_driver_is_rejected():
+    with pytest.raises(ValidationError):
+        Settings(app_env="test", database_url="mysql://localhost/nexora")
