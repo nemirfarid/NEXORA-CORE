@@ -280,7 +280,7 @@ export default function App() {
           retryLabel={t.common.clearError}
           onRetry={() => setSimulatedError(false)}
         />
-      ) : kernelBackendMode === 'api' && !snapshot && !loading ? (
+      ) : kernelBackendMode === 'api' && !snapshot && !loading && !['applications', 'modules'].includes(activeSection) ? (
         <section role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
           <h2 className="font-semibold text-slate-900">{t.common.apiSnapshotUnavailableTitle}</h2>
           <p className="mt-2 text-slate-600">{t.common.apiSnapshotUnavailable}</p>
@@ -307,7 +307,31 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'applications' && (
+          {activeSection === 'applications' && kernelBackendMode === 'api' && (
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-lg font-semibold text-slate-900">{t.applications.title}</h2>
+              <p className="mt-1 text-sm text-slate-600">{t.common.coreRegistryTitle}</p>
+              {coreRegistryError ? (
+                <p role="status" className="mt-4 text-sm text-amber-800">{t.common.coreRegistryUnavailable}: {translateApiError(coreRegistryError, coreRegistryError)}</p>
+              ) : !coreRegistry ? (
+                <p className="mt-4 text-sm text-slate-600">{t.common.coreRegistryLoading}</p>
+              ) : coreRegistry.applications.length === 0 ? (
+                <p className="mt-4 text-sm text-slate-600">{t.common.coreRegistryNoApplications}</p>
+              ) : (
+                <ul className="mt-4 grid gap-3 md:grid-cols-2">
+                  {coreRegistry.applications.map((application) => (
+                    <li key={application.id} className="rounded-lg border border-slate-200 p-4">
+                      <h3 className="font-semibold text-slate-900">{application.name}</h3>
+                      <p className="mt-1 font-mono text-xs text-slate-500">{application.slug}</p>
+                      <p className="mt-3 text-sm text-slate-700">{application.module_count} {t.common.coreRegistryModuleCount}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {activeSection === 'applications' && kernelBackendMode !== 'api' && (
             <ApplicationsSection
               applications={snapshot.applications}
               modules={snapshot.modules}
@@ -323,7 +347,41 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'modules' && (
+          {activeSection === 'modules' && kernelBackendMode === 'api' && (
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-lg font-semibold text-slate-900">{t.modules.title}</h2>
+              <p className="mt-1 text-sm text-slate-600">{t.common.coreRegistryTitle}</p>
+              {coreRegistryError ? (
+                <p role="status" className="mt-4 text-sm text-amber-800">{t.common.coreRegistryUnavailable}: {translateApiError(coreRegistryError, coreRegistryError)}</p>
+              ) : !coreRegistry ? (
+                <p className="mt-4 text-sm text-slate-600">{t.common.coreRegistryLoading}</p>
+              ) : coreRegistry.applications.every((application) => application.modules.length === 0) ? (
+                <p className="mt-4 text-sm text-slate-600">{t.common.coreRegistryNoApplications}</p>
+              ) : (
+                <div className="mt-4 space-y-4">
+                  {coreRegistry.applications.map((application) => (
+                    <section key={application.id} className="rounded-lg border border-slate-200 p-4">
+                      <h3 className="font-medium text-slate-900">{application.name} <span className="font-mono text-xs text-slate-500">({application.slug})</span></h3>
+                      {application.modules.length === 0 ? (
+                        <p className="mt-2 text-xs text-slate-500">0 {t.common.coreRegistryModuleCount}</p>
+                      ) : (
+                        <ul className="mt-3 divide-y divide-slate-100">
+                          {application.modules.map((module) => (
+                            <li key={module.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                              <span><span className="font-mono text-xs text-slate-500">{module.module_key}</span> · {module.display_name}</span>
+                              <span className={module.is_enabled ? 'text-emerald-700' : 'text-slate-500'}>{module.is_enabled ? t.common.active : t.common.inactive}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {activeSection === 'modules' && kernelBackendMode !== 'api' && (
             <ModulesSection
               modules={snapshot.modules}
               applications={snapshot.applications}
