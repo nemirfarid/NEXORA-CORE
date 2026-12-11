@@ -953,3 +953,10 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Commit correctif : `27e72cf5de9a14ebeb47db02f445b18edfe0ac27`.
 - Validation confirmée sur ce commit : Backend CI push `48890143960` et PR `48890149376` réussis (tests backend et frontend) ; Security Audit push `48890143892` et PR `48890149298` réussis (Gitleaks, audit Python et audit JavaScript).
 - La preuve reste limitée au rehearsal PostgreSQL dans les bases temporaires du CI. Elle ne certifie pas une restauration de production et n'autorise aucun déploiement.
+
+
+## Validation du correctif documentaire — 2026-12-11
+
+- Le commit documentaire `8a38bf9b282b72f715460fa27bc00dcae99281ef` a été validé par les quatre workflows GitHub Actions : Backend CI push `48890669293`, Security Audit push `48890669337`, Backend CI pull request `48890676006` et Security Audit pull request `48890676009`.
+- Les quatre workflows sont terminés avec la conclusion `success`. Les contrôles couvrent les tests/backend et vérifications frontend du Backend CI, ainsi que Gitleaks et les audits de dépendances Python/JavaScript du Security Audit.
+- Ce résultat valide le commit documentaire concerné uniquement ; il ne constitue ni une certification de restauration en production, ni une approbation de déploiement. La PR reste en brouillon et non fusionnée.
