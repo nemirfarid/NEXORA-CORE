@@ -285,7 +285,7 @@ export default function App() {
           <h2 className="font-semibold text-slate-900">{t.common.apiSnapshotUnavailableTitle}</h2>
           <p className="mt-2 text-slate-600">{t.common.apiSnapshotUnavailable}</p>
         </section>
-      ) : loadError ? (
+      ) : loadError && !(kernelBackendMode === 'api' && ['applications', 'modules'].includes(activeSection)) ? (
         <ErrorBanner
           title={t.common.apiConnectionErrorTitle}
           message={translateApiError(loadError, loadError)}
