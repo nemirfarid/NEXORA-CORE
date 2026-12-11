@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 import jwt
 from jwt import PyJWKClientConnectionError
+from jwt.exceptions import PyJWKClientError
 
 from app.config import Settings
 from app.main import create_app
@@ -83,6 +84,19 @@ def test_current_identity_returns_503_when_jwks_provider_is_unavailable(monkeypa
     response = app_client.get("/api/v1/me", headers={"Authorization": "Bearer valid-shaped-token"})
     assert response.status_code == 503
     assert response.json()["detail"] == "Identity provider is temporarily unavailable"
+    app_client.close()
+
+
+def test_current_identity_returns_401_when_jwks_has_no_matching_signing_key(monkeypatch, tmp_path):
+    def unknown_signing_key(*_args, **_kwargs):
+        raise PyJWKClientError("Unable to find a signing key that matches the token")
+
+    monkeypatch.setattr("app.auth.dependencies.decode_access_token", unknown_signing_key)
+    app_client = TestClient(create_app(oidc_settings(f"sqlite:///{(tmp_path / 'unknown-key.sqlite').as_posix()}")))
+    response = app_client.get("/api/v1/me", headers={"Authorization": "Bearer signed-with-unknown-key"})
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    assert response.json()["detail"] == "Invalid access token"
     app_client.close()
 
 
