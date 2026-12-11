@@ -44,3 +44,13 @@ def test_safe_headers_are_present():
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
     assert response.headers["Cache-Control"] == "no-store"
+
+def test_current_identity_requires_bearer_token():
+    response = client().get("/api/v1/me")
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
+def test_current_identity_is_unavailable_until_oidc_is_configured():
+    response = client().get("/api/v1/me", headers={"Authorization": "Bearer placeholder"})
+    assert response.status_code == 503
