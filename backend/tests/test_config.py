@@ -14,6 +14,17 @@ def test_empty_cors_is_rejected():
         Settings(app_env="test", cors_origins=[])
 
 
+@pytest.mark.parametrize("origin", ["https://example.com/path", "https://example.com?x=1", "https://user:pass@example.com"])
+def test_cors_rejects_non_origin_urls(origin):
+    with pytest.raises(ValidationError):
+        Settings(app_env="test", cors_origins=[origin])
+
+
+def test_api_prefix_must_be_normalized():
+    with pytest.raises(ValidationError):
+        Settings(app_env="test", api_v1_prefix="/api//v1")
+
+
 def test_production_requires_https_non_local_origins():
     with pytest.raises(ValidationError):
         Settings(app_env="production", cors_origins=["http://localhost:3000"])
