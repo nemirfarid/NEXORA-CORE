@@ -18,8 +18,9 @@ Chaque événement contient l'identité vérifiée (issuer + subject), l'applica
 - PostgreSQL RLS isole les événements par application.
 - CI vérifie le refus d'un INSERT avec un périmètre falsifié, ainsi que le blocage UPDATE/DELETE même via le rôle propriétaire.
 - La migration applique une contrainte de résultat et des index pour l'application et la date.
+- Les écritures d'audit des opérations réussies sont exécutées dans la transaction de registre et sous le périmètre d'application autorisé.
 
-## Minimisation et redaction
+## Minimisation et rédaction
 
 Les métadonnées d'audit utilisent une liste blanche : `module_key`, `changed_fields`, `reason_code`, `approval_reference`. Les autres clés sont écartées, notamment les jetons, mots de passe, en-têtes d'autorisation et charges utiles arbitraires. Les valeurs métier complètes ne sont jamais copiées dans l'événement.
 
@@ -27,10 +28,11 @@ Les métadonnées d'audit utilisent une liste blanche : `module_key`, `changed_f
 
 Les événements de succès sont insérés dans la même transaction que l'opération du registre. Si l'opération métier échoue ou est annulée, l'événement est également annulé.
 
-## Limites
+## Limites et état des contrôles
 
-- Les refus d'autorisation ne sont pas encore persistés comme événements ; ils sont refusés côté serveur.
-- La suite CI valide 39 tests, dont une intégration PostgreSQL réelle pour RLS et append-only.
-- Les routes HTTP de gestion du registre ne sont pas exposées.
+- Les routes HTTP authentifiées de gestion du registre sont exposées sous `/api/v1/applications/{application_slug}/modules` : liste, lecture, création, modification et suppression. Elles exigent OIDC et les permissions propres à l'application.
+- Les tests HTTP vérifient notamment qu'une révocation de membership prend effet sur la requête suivante.
+- Les refus d'autorisation ne sont pas persistés dans `audit_events`. Aucun contournement RLS ni privilège d'écriture global n'est utilisé pour les enregistrer. Une télémétrie de refus inter-périmètres nécessiterait un canal de sécurité séparé, conçu et contrôlé explicitement.
+- Le checkpoint GitHub Actions #192 a validé 52 tests backend, les migrations PostgreSQL et le provisionnement du rôle applicatif restreint ; le contrôle TypeScript et le build Vite frontend ont également réussi.
 - Les opérations à fort impact (élévation de privilèges, export massif, transfert de propriété, suppression globale) ne sont pas disponibles. Un mécanisme d'approbation humaine devra être ajouté avant leur activation.
-- La conservation, rotation, export sécurisé et surveillance des journaux relèvent de la préparation à la production.
+- La conservation, la rotation, l'export sécurisé et la surveillance des journaux relèvent encore de la préparation à la production.
