@@ -7,6 +7,7 @@ import type {
   CreateIntegrationInput,
   CreateModuleInput,
   CoreContext,
+  CoreRegistry,
 } from './contracts/kernelApi';
 import { getDirection, TRANSLATIONS } from './i18n/translations';
 import { ApplicationsSection } from './sections/ApplicationsSection';
@@ -34,6 +35,8 @@ export default function App() {
   const [simulatedError, setSimulatedError] = useState(false);
   const [coreContext, setCoreContext] = useState<CoreContext | null>(null);
   const [coreContextError, setCoreContextError] = useState<string | null>(null);
+  const [coreRegistry, setCoreRegistry] = useState<CoreRegistry | null>(null);
+  const [coreRegistryError, setCoreRegistryError] = useState<string | null>(null);
 
   const [registerAppModalOpen, setRegisterAppModalOpen] = useState(false);
   const [inspectedApp, setInspectedApp] = useState<RegisteredApplication | null>(null);
@@ -72,6 +75,21 @@ export default function App() {
       }).catch(() => {
         setCoreContext(null);
         setCoreContextError('NETWORK_ERROR');
+      });
+    }
+    const loadCoreRegistry = kernelService.getCoreRegistry;
+    if (loadCoreRegistry) {
+      void loadCoreRegistry.call(kernelService).then((result) => {
+        if (result.ok && result.data) {
+          setCoreRegistry(result.data);
+          setCoreRegistryError(null);
+        } else {
+          setCoreRegistry(null);
+          setCoreRegistryError(result.error?.code ?? 'SERVER_ERROR');
+        }
+      }).catch(() => {
+        setCoreRegistry(null);
+        setCoreRegistryError('NETWORK_ERROR');
       });
     }
   }, [loadSnapshot]);
@@ -215,6 +233,39 @@ export default function App() {
                 : `${application.name} (${application.module_count} ${t.common.coreContextModuleCount})`).join(', ')
               : t.common.coreContextNoApplications}
           </p>
+        </section>
+      )}
+
+      {kernelBackendMode === 'api' && (
+        <section aria-label={t.common.coreRegistryTitle} className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
+          <h2 className="font-semibold text-slate-900">{t.common.coreRegistryTitle}</h2>
+          {coreRegistryError ? (
+            <p role="status" className="mt-2 text-amber-800">{t.common.coreRegistryUnavailable}: {translateApiError(coreRegistryError, coreRegistryError)}</p>
+          ) : !coreRegistry ? (
+            <p className="mt-2 text-slate-600">{t.common.loadingPreview}</p>
+          ) : coreRegistry.applications.length === 0 ? (
+            <p className="mt-2 text-slate-600">{t.common.coreRegistryNoApplications}</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {coreRegistry.applications.map((application) => (
+                <li key={application.id} className="rounded-lg border border-slate-100 p-3">
+                  <div className="font-medium text-slate-800">{application.name} <span className="font-mono text-xs text-slate-500">({application.slug})</span></div>
+                  <p className="mt-1 text-slate-600">{application.module_count} {t.common.coreRegistryModuleCount}</p>
+                  {application.modules.length > 0 && (
+                    <ul className="mt-2 space-y-1">
+                      {application.modules.map((module) => (
+                        <li key={module.id} className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
+                          <span className="font-mono">{module.module_key}</span>
+                          <span>{module.display_name}</span>
+                          <span className={module.is_enabled ? 'text-emerald-700' : 'text-slate-500'}>{module.is_enabled ? t.common.active : t.common.inactive}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
       {coreContextError && (
