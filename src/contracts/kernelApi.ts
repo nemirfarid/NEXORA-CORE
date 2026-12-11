@@ -14,7 +14,14 @@ export type ApiErrorCode =
   | 'DUPLICATE_IDENTIFIER'
   | 'ISOLATION_POLICY_VIOLATION'
   | 'NOT_FOUND'
-  | 'SIMULATED_TRANSPORT_ERROR';
+  | 'SIMULATED_TRANSPORT_ERROR'
+  | 'AUTHENTICATION_REQUIRED'
+  | 'SESSION_EXPIRED'
+  | 'PERMISSION_DENIED'
+  | 'SERVICE_UNAVAILABLE'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR'
+  | 'NOT_IMPLEMENTED';
 
 export interface ApiError {
   code: ApiErrorCode;
@@ -26,7 +33,7 @@ export interface ApiResult<T> {
   ok: boolean;
   data?: T;
   error?: ApiError;
-  contractVersion: 'nexora.core.v0.1';
+  contractVersion: 'nexora.core.v0.1' | 'nexora.core.v0.2';
 }
 
 export interface CreateApplicationInput {
@@ -80,8 +87,8 @@ export interface ApiContractEndpointSpec {
 
 /**
  * Future Independent Backend API Contract for NEXORA CORE.
- * Version 0.1.0 uses a local mock adapter; future versions can swap in an HTTP client
- * implementing this exact interface without modifying UI components.
+ * The local demo adapter remains the default. The HTTP adapter is opt-in and requires
+ * an externally configured OIDC access-token provider and deployed API routes.
  */
 export interface IKernelApiContract {
   getSnapshot(): Promise<ApiResult<KernelSnapshot>>;
@@ -96,6 +103,14 @@ export interface IKernelApiContract {
 }
 
 export const FUTURE_API_CONTRACT_SPEC: ApiContractEndpointSpec[] = [
+  {
+    id: 'ep-kernel-snapshot',
+    method: 'GET',
+    path: '/api/v1/core/snapshot',
+    scope: 'core.snapshot.read',
+    summary: 'Load the control-plane snapshot required by the current dashboard UI.',
+    isolationGuarantee: 'Returns CORE registry metadata only; no application business records.',
+  },
   {
     id: 'ep-apps-list',
     method: 'GET',
