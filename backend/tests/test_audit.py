@@ -25,6 +25,31 @@ def test_audit_metadata_is_allowlisted_and_credentials_are_omitted():
     }
 
 
+def test_audit_metadata_rejects_untyped_or_unbounded_values():
+    safe = sanitize_audit_metadata({
+        "module_key": {"secret": "not-a-string"},
+        "changed_fields": ["display_name", {"password": "secret"}, "unknown_field", "is_enabled"],
+        "reason_code": "Bearer secret-token",
+        "approval_reference": "approval\nwith-newline",
+    })
+    assert safe == {"changed_fields": ["display_name", "is_enabled"]}
+
+
+def test_audit_metadata_accepts_bounded_governance_references():
+    safe = sanitize_audit_metadata({
+        "module_key": "appointments",
+        "changed_fields": ["display_name", "display_name", "config_json"],
+        "reason_code": "policy.reviewed",
+        "approval_reference": "CAB/2026-0042",
+    })
+    assert safe == {
+        "module_key": "appointments",
+        "changed_fields": ["display_name", "config_json"],
+        "reason_code": "policy.reviewed",
+        "approval_reference": "CAB/2026-0042",
+    }
+
+
 def test_audit_events_are_append_only_in_sqlite(tmp_path):
     database = tmp_path / "audit.sqlite"
     config = Config("alembic.ini")
