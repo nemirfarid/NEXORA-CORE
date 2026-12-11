@@ -35,7 +35,7 @@ API: http://127.0.0.1:8000
 Liveness: http://127.0.0.1:8000/health/live  
 Readiness (includes a real database connection check): http://127.0.0.1:8000/health/ready  
 Versioned health: http://127.0.0.1:8000/api/v1/health  
-Current identity (requires OIDC): http://127.0.0.1:8000/api/v1/me
+Current identity (requires OIDC): http://127.0.0.1:8000/api/v1/me  \nApplication module registry (requires OIDC + app-scoped permissions): `/api/v1/applications/{application_slug}/modules`
 
 ## Database policy
 
@@ -75,6 +75,6 @@ Current identity (requires OIDC): http://127.0.0.1:8000/api/v1/me
 - PostgreSQL RLS scopes audit rows to the authorized application.
 - High-impact operations are not exposed until a human-approval workflow exists.
 
-## Remaining work
+## HTTP registry API\n\n- `GET /api/v1/applications/{application_slug}/modules` lists metadata after `registry:read`.\n- `GET /api/v1/applications/{application_slug}/modules/{module_id}` reads one scoped module.\n- `POST /api/v1/applications/{application_slug}/modules` creates metadata after `registry:manage`.\n- `PATCH /api/v1/applications/{application_slug}/modules/{module_id}` updates allowed metadata fields.\n- `DELETE /api/v1/applications/{application_slug}/modules/{module_id}` deletes a scoped registry entry.\n- The application slug comes from the route; the database application ID is always resolved server-side. No endpoint accepts an application ID.\n- Writes commit the registry change and server-generated audit event in the same transaction. Duplicate module keys return HTTP 409.\n- These endpoints remain unusable until an OIDC provider is configured and membership roles/permissions are provisioned through a controlled process.\n\n## Remaining work
 
 Identity-provider selection and browser PKCE, administrative role provisioning, ABAC attributes, audit logging of privilege changes, RLS for future app-owned tables, export isolation, PostgreSQL backup/restore, deployment and secret-manager integration remain future work. A green CI run is evidence for the tested scope only; it is not production certification.
