@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.auth.authorization import has_permission
 from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
-from app.db.models import Application, ApplicationModule, AuditEvent, Identity, Membership
+from app.db.models import (\n    Application, ApplicationModule, AuditEvent, Identity, Membership,\n    MembershipRole, Permission, Role, RolePermission,\n)
 from app.db.session import get_db_session
 
 router = APIRouter(prefix="/core", tags=["core context"])
@@ -154,6 +154,115 @@ def read_core_registry(
     return {
         "contract_version": "nexora.core.registry.v1",
         "applications": applications,
+    }
+
+
+
+@router.get("/users")
+def read_core_users(
+    application_slug: Annotated[str, Query(min_length=2, max_length=80, pattern=r"^[a-z][a-z0-9-]*$")],
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    """Read identities and role assignments for one authorized application."""
+    if not has_permission(session, principal, application_slug, "users:read"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+
+    application_id = session.scalar(
+        select(Application.id).where(
+            Application.slug == application_slug,
+            Application.is_enabled.is_(True),
+        )
+    )
+    if application_id is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    rows = session.execute(
+        select(
+            Identity.id,
+            Identity.subject,
+            Identity.is_active,
+            Membership.id,
+            Membership.is_active,
+            Role.code,
+        )
+        .join(Membership, Membership.identity_id == Identity.id)
+        .outerjoin(MembershipRole, MembershipRole.membership_id == Membership.id)
+        .outerjoin(Role, Role.id == MembershipRole.role_id)
+        .where(Membership.application_id == application_id)
+        .order_by(Identity.subject, Role.code)
+    ).all()
+
+    users_by_membership = {}
+    for identity_id, subject, identity_active, membership_id, membership_active, role_code in rows:
+        user = users_by_membership.setdefault(membership_id, {
+            "identity_id": identity_id,
+            "subject": subject,
+            "identity_active": identity_active,
+            "membership_id": membership_id,
+            "membership_active": membership_active,
+            "role_codes": [],
+        })
+        if role_code and role_code not in user["role_codes"]:
+            user["role_codes"].append(role_code)
+
+    return {
+        "contract_version": "nexora.core.users.v1",
+        "application_slug": application_slug,
+        "users": list(users_by_membership.values()),
+    }
+
+
+@router.get("/roles")
+def read_core_roles(
+    application_slug: Annotated[str, Query(min_length=2, max_length=80, pattern=r"^[a-z][a-z0-9-]*$")],
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    """Read roles currently assigned within one authorized application."""
+    if not has_permission(session, principal, application_slug, "roles:read"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+
+    application_id = session.scalar(
+        select(Application.id).where(
+            Application.slug == application_slug,
+            Application.is_enabled.is_(True),
+        )
+    )
+    if application_id is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    rows = session.execute(
+        select(Role.id, Role.code, Role.description, Role.is_system, Permission.code)
+        .join(MembershipRole, MembershipRole.role_id == Role.id)
+        .join(Membership, Membership.id == MembershipRole.membership_id)
+        .join(Identity, Identity.id == Membership.identity_id)
+        .outerjoin(RolePermission, RolePermission.role_id == Role.id)
+        .outerjoin(Permission, Permission.id == RolePermission.permission_id)
+        .where(
+            Membership.application_id == application_id,
+            Membership.is_active.is_(True),
+            Identity.is_active.is_(True),
+        )
+        .order_by(Role.code, Permission.code)
+    ).all()
+
+    roles_by_id = {}
+    for role_id, code, description, is_system, permission_code in rows:
+        role = roles_by_id.setdefault(role_id, {
+            "id": role_id,
+            "code": code,
+            "description": description,
+            "is_system": is_system,
+            "permissions": [],
+        })
+        if permission_code and permission_code not in role["permissions"]:
+            role["permissions"].append(permission_code)
+
+    return {
+        "contract_version": "nexora.core.roles.v1",
+        "application_slug": application_slug,
+        "roles": list(roles_by_id.values()),
     }
 
 
