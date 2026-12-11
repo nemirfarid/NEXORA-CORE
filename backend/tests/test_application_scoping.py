@@ -8,6 +8,7 @@ from app.db.base import Base
 from app.db.models import (
     Application,
     ApplicationModule,
+    AuditEvent,
     Identity,
     Membership,
     MembershipRole,
@@ -110,6 +111,8 @@ def test_create_update_delete_derive_scope_from_authorized_slug(tmp_path):
             repository.delete_module(principal, "beautizy", created_id)
             session.commit()
             assert session.scalar(select(ApplicationModule).where(ApplicationModule.id == created_id)) is None
+            audit_actions = list(session.scalars(select(AuditEvent.action).order_by(AuditEvent.occurred_at, AuditEvent.id)).all())
+            assert audit_actions == ["module.created", "module.updated", "module.deleted"]
     finally:
         engine.dispose()
 
