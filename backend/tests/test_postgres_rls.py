@@ -6,6 +6,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
 from app.auth.oidc import AuthenticatedPrincipal
+from app.context_api import read_core_context
 from app.config import Settings
 from app.db.models import (
     Application,
@@ -78,6 +79,16 @@ def test_postgresql_row_level_security_enforces_application_scope():
                 events = session.scalars(select(AuditEvent)).all()
                 assert len(events) == 1
                 assert events[0].application_id == app_a_id
+
+                # The context API must set the same app scope before its aggregate
+                # read; otherwise PostgreSQL RLS would silently report zero rows.
+                context = read_core_context(principal, session)
+                assert context["applications"] == [{
+                    "slug": "rls-beautizy",
+                    "name": "RLS BEAUTIZY",
+                    "membership_active": True,
+                    "module_count": 3,
+                }]
                 session.commit()
 
             # The database trigger blocks mutation even for the privileged migration owner.
