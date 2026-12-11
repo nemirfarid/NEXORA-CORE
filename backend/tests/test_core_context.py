@@ -70,7 +70,7 @@ def test_context_lists_only_active_memberships_for_enabled_applications(tmp_path
         payload = response.json()
         assert payload["identity"] == {"registered": True, "active": True}
         assert payload["applications"] == [
-            {"slug": "beautizy", "name": "BEAUTIZY", "membership_active": True}
+            {"slug": "beautizy", "name": "BEAUTIZY", "membership_active": True, "module_count": None}
         ]
     finally:
         client.close()
