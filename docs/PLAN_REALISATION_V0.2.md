@@ -75,6 +75,7 @@ Acceptance: registry writes create verifiable append-only audit events; CI prove
 - [x] Add loading, connection error, unauthorized, permission-denied and expired-session states.
 - [x] Add configuration-based API selection; inject access tokens in memory and do not persist them in browser storage.
 - [x] Remove misleading production status labels until backed by server evidence.
+- [x] In API mode, show the authenticated context independently and render an explicit context-only state when the full server snapshot is unavailable; never fall back to mock data.
 
 Acceptance: demo mode remains functional; TypeScript and Vite build pass in CI. API mode is deliberately not production-ready until OIDC browser bootstrap, the complete frontend snapshot contract and provider provisioning exist.
 
@@ -150,3 +151,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - The dashboard subtitle and isolation explanation now state that the displayed indicators and namespaces are fictitious and do not prove backend runtime state or isolation.
 - Frontend code commit: `fd182414c6a3d984964ab2922fc046d9ef40a503`.
 - This is a wording/safety-boundary correction only. It does not create a server snapshot endpoint, change the demo dataset, or claim full frontend migration. The authenticated context endpoint remains the only server-backed frontend data currently exposed.
+
+- API-mode frontend follow-up: commits `eccbb9e9a7adb82e3c0cc76f82eb225e0b1247ad`, `3e0065fee9c0e95e0b6a48da1e3a8db2f70b6488` and `eb69cbbe59386b1a87864b740d082677f64d1a13` expose the selected backend mode, suppress the demo banner in API mode, and display a localized FR/AR/EN context-only message when `/api/v1/core/snapshot` is not available. The API mode still does not silently load local demo data. CI evidence is pending for these commits.
