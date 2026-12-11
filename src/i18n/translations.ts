@@ -51,6 +51,8 @@ export interface TranslationDictionary {
     coreContextNoApplications: string;
     coreContextModuleCount: string;
     coreContextUnavailable: string;
+    apiSnapshotUnavailableTitle: string;
+    apiSnapshotUnavailable: string;
   };
   dashboard: {
     title: string;
@@ -241,6 +243,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextNoApplications: 'Aucune appartenance active',
       coreContextModuleCount: 'modules',
       coreContextUnavailable: 'Contexte CORE indisponible',
+      apiSnapshotUnavailableTitle: 'Mode API limité au contexte authentifié',
+      apiSnapshotUnavailable: 'Le backend ne fournit pas encore le snapshot complet du tableau de bord. Seules les informations du contexte authentifié affichées ci-dessus proviennent actuellement de l’API. Aucune donnée de démonstration n’est utilisée comme remplacement.',
     },
     dashboard: {
       title: 'Tableau de bord central',
@@ -477,6 +481,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextNoApplications: 'No active memberships',
       coreContextModuleCount: 'modules',
       coreContextUnavailable: 'CORE context unavailable',
+      apiSnapshotUnavailableTitle: 'API mode limited to authenticated context',
+      apiSnapshotUnavailable: 'The backend does not yet provide the full dashboard snapshot. Only the authenticated context shown above currently comes from the API. No demonstration data is used as a fallback.',
     },
     dashboard: {
       title: 'Central Dashboard',
@@ -712,6 +718,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       coreContextNoApplications: 'لا توجد عضويات نشطة',
       coreContextModuleCount: 'وحدات',
       coreContextUnavailable: 'سياق النواة غير متاح',
+      apiSnapshotUnavailableTitle: 'وضع API يقتصر على السياق الموثّق',
+      apiSnapshotUnavailable: 'لا يوفر الخادم بعد لقطة البيانات الكاملة للوحة التحكم. المعلومات المعروضة أعلاه ضمن السياق الموثّق هي وحدها القادمة حالياً من الواجهة البرمجية. لا يتم استخدام بيانات تجريبية كبديل.',
     },
     dashboard: {
       title: 'لوحة التحكم المركزية',
