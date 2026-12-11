@@ -46,7 +46,7 @@ Acceptance: authentication and permission primitives are implemented and unit-te
 - [x] Add PostgreSQL row-level security to the CORE module registry; relational constraints and foreign keys are present.
 - [x] Test direct object-reference attacks against module IDs; forged application IDs are not accepted by repository APIs.
 - [x] Test cross-app denial for module list, read, create, update and delete.
-- [ ] Test export isolation and verify future HTTP registry routes cannot expose business payloads.
+- [ ] Test export isolation.\n- [x] Implement authenticated HTTP registry CRUD routes with server-derived application scope and no business payload fields.\n- [x] Add HTTP tests for CRUD, authentication, validation, duplicate conflicts and cross-app IDOR attempts (execution evidence pending).
 
 Acceptance: repository-level isolation proof is green (39 CI tests, including live PostgreSQL RLS for the module registry and audit log with a restricted non-owner role). Lot 4 remains open for export tests, HTTP route verification and equivalent controls on future app-owned tables.
 
@@ -66,7 +66,7 @@ Acceptance: registry writes create verifiable append-only audit events; CI prove
 - [x] Add configuration-based API selection; inject access tokens in memory and do not persist them in browser storage.
 - [ ] Remove misleading production status labels until backed by server evidence.
 
-Acceptance: demo mode remains functional; TypeScript and Vite build pass in CI. API mode is deliberately not production-ready until OIDC browser bootstrap and the complete backend routes exist.
+Acceptance: demo mode remains functional; TypeScript and Vite build pass in CI. API mode is deliberately not production-ready until OIDC browser bootstrap, the complete frontend snapshot contract and provider provisioning exist.
 
 ## Lot 7 — Release readiness
 - [ ] Accessibility, responsive and FR/AR/EN regression checks.
@@ -92,4 +92,4 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. PostgreSQL RLS is enabled and forced on `application_modules` and `audit_events`, verified using a restricted non-owner database role in CI. See `docs/MODELE_ISOLATION_V0.3.md`.
 - Lot 5 audit foundation: successful module writes create append-only events; SQLite/PostgreSQL triggers reject updates and deletes; metadata is allowlisted. See `docs/AUDIT_GOVERNANCE_V0.4.md`.
 - Lot 6 frontend foundation: demo/API service selection, typed HTTP adapter, injected in-memory token provider and localized error states. Frontend TypeScript and Vite build pass in CI. API mode remains opt-in because OIDC browser bootstrap and full API routes are pending; see `docs/ADAPTATEUR_FRONTEND_V0.5.md`.
-- No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
+- HTTP registry CRUD is implemented under `/api/v1/applications/{application_slug}/modules`; tests are authored but still require a successful CI run.\n- No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
