@@ -80,6 +80,20 @@ def test_postgresql_row_level_security_enforces_application_scope():
                 assert events[0].application_id == app_a_id
                 session.commit()
 
+            # The database trigger blocks mutation even for the privileged migration owner.
+            with admin_factory() as admin:
+                event = admin.scalar(select(AuditEvent))
+                event.action = "tampered.action"
+                with pytest.raises(DBAPIError):
+                    admin.commit()
+                admin.rollback()
+            with admin_factory() as admin:
+                event = admin.scalar(select(AuditEvent))
+                admin.delete(event)
+                with pytest.raises(DBAPIError):
+                    admin.commit()
+                admin.rollback()
+
             with app_factory() as session:
                 # A forged app B audit insert without app B authorization is rejected by RLS.
                 session.add(AuditEvent(
