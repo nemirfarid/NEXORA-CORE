@@ -967,3 +967,9 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Le commit `10aa0a057dab2ff583edab720b2b971fbdbd3ce7` a terminé avec succès les quatre workflows GitHub Actions : Backend CI push `48890926100`, Security Audit push `48890926033`, Backend CI pull request `48890931605` et Security Audit pull request `48890931530`.
 - Les quatre exécutions sont terminées avec la conclusion `success`. Cette validation porte sur le HEAD exact indiqué et ne constitue ni une certification de restauration en production, ni une approbation de déploiement.
 - La PR #1 reste ouverte en brouillon et non fusionnée ; la branche `main` et les dépôts applicatifs restent hors périmètre.
+
+## Documentation consistency follow-up — API role examples (2026-12-11)
+- Cross-reviewed the identity-access governance, access-request schema, role-catalogue governance, migration plan, migration test-gap review and read-only Users/Roles API contract.
+- The documents consistently leave the production role inventory, application-role eligibility, permission scoping, risk classification, IdP and independent approver policy unresolved. No implementation gate is cleared by the test fixtures or illustrative API payloads.
+- Clarified `docs/API_CORE_USERS_ROLES_V1.md`: example role/permission codes are contract examples only, not a production catalogue or proof of deployed grants. The read-only roles endpoint reports existing assignments; it does not enumerate assignable roles or establish application eligibility.
+- Documentation only. No runtime code, schema, migration, permission, role, identity, membership, grant, production data, ecosystem application repository or deployment was changed.
