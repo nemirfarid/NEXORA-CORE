@@ -1,11 +1,11 @@
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import inspect, select
-from sqlalchemy.orm import Session
 
+from app.config import Settings
+from app.db.base import Base
 from app.db.models import CoreSetting
 from app.db.session import build_engine, build_session_factory
-from app.config import Settings
 
 
 def test_sqlite_engine_enforces_foreign_keys(tmp_path):
@@ -23,6 +23,7 @@ def test_core_setting_can_be_persisted(tmp_path):
     database = tmp_path / "settings.sqlite"
     settings = Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}")
     engine = build_engine(settings)
+    Base.metadata.create_all(engine)
     factory = build_session_factory(engine)
     try:
         with factory() as session:
