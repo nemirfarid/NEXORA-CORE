@@ -2,7 +2,18 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, Index, UniqueConstraint, false, func, true
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    JSON,
+    String,
+    UniqueConstraint,
+    false,
+    func,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -20,12 +31,8 @@ class CoreSetting(Base):
     key: Mapped[str] = mapped_column(String(120), primary_key=True)
     value_json: Mapped[Any] = mapped_column(JSON, nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
-    )
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
 
 
 class Application(Base):
@@ -51,7 +58,10 @@ class Identity(Base):
 
 class Membership(Base):
     __tablename__ = "memberships"
-    __table_args__ = (\n        UniqueConstraint("identity_id", "application_id", name="uq_membership_identity_application"),\n        Index("ix_memberships_application_id", "application_id"),\n    )
+    __table_args__ = (
+        UniqueConstraint("identity_id", "application_id", name="uq_membership_identity_application"),
+        Index("ix_memberships_application_id", "application_id"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     identity_id: Mapped[str] = mapped_column(ForeignKey("identities.id", ondelete="CASCADE"), nullable=False)
@@ -81,18 +91,16 @@ class Permission(Base):
 
 class MembershipRole(Base):
     __tablename__ = "membership_roles"
+    __table_args__ = (Index("ix_membership_roles_role_id", "role_id"),)
 
-    membership_id: Mapped[str] = mapped_column(
-        ForeignKey("memberships.id", ondelete="CASCADE"), primary_key=True
-    )
+    membership_id: Mapped[str] = mapped_column(ForeignKey("memberships.id", ondelete="CASCADE"), primary_key=True)
     role_id: Mapped[str] = mapped_column(ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True)
     assigned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 class RolePermission(Base):
     __tablename__ = "role_permissions"
+    __table_args__ = (Index("ix_role_permissions_permission_id", "permission_id"),)
 
     role_id: Mapped[str] = mapped_column(ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True)
-    permission_id: Mapped[str] = mapped_column(
-        ForeignKey("permissions.id", ondelete="CASCADE"), primary_key=True
-    )
+    permission_id: Mapped[str] = mapped_column(ForeignKey("permissions.id", ondelete="CASCADE"), primary_key=True)
