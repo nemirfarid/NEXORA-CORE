@@ -258,3 +258,11 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Le plan s'appuie sur l'ORM et les migrations existantes : les rôles et permissions sont globaux, les memberships sont liées aux applications, SQLite active les FK, et Alembic utilise le metadata SQLAlchemy et l'URL configurée par environnement.
 - Aucun inventaire de base de production n'est disponible ; la matrice rôle/application et les politiques d'approbation restent à valider.
 - Documentation uniquement : aucune migration, table, route, permission, identité, membership, rôle, grant, politique RLS ou donnée de production n'a été modifié. Pas de déploiement.
+
+
+## Revue de couverture des tests de migration — 2026-12-11
+- Ajout de docs/DATABASE_MIGRATION_TEST_GAP_REVIEW_V0.1.md après inspection des migrations 0002–0004, de l'environnement Alembic, du moteur SQLite, de test_database.py et de test_postgres_rls.py.
+- Couverture confirmée : cycle Alembic SQLite upgrade/downgrade/re-upgrade sur base de test, activation des FK SQLite, tests de contraintes, RLS PostgreSQL modules/audit avec rôle applicatif restreint, append-only et concurrence.
+- Écarts documentés : absence de jeu historique pré-rempli dans le test de migration, absence de RLS workflow (les tables workflow n'existent pas), politique de conservation à distinguer des cascades historiques existantes et downgrade avec données métier non qualifié.
+- Matrice de dix tests futurs définie pour la conservation des données, les deux moteurs, l'idempotence, l'isolation RLS, l'append-only, les suppressions et la restauration.
+- Revue documentaire uniquement ; aucun test, migration, modèle, endpoint, rôle, permission, grant, identité, membership ou donnée de production n'a été modifié. Aucun dépôt applicatif n'a été touché.
