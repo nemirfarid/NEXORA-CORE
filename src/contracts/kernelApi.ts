@@ -145,7 +145,8 @@ export interface ApiContractEndpointSpec {
 export interface IKernelApiContract {
   getSnapshot(): Promise<ApiResult<KernelSnapshot>>;
   getCoreContext?(): Promise<ApiResult<CoreContext>>;
-  getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;\n  getCoreAuditEvents?(applicationSlug: string, limit?: number): Promise<ApiResult<CoreAuditResponse>>;
+  getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;
+  getCoreAuditEvents?(applicationSlug: string, limit?: number): Promise<ApiResult<CoreAuditResponse>>;
   registerApplication(input: CreateApplicationInput): Promise<ApiResult<RegisteredApplication>>;
   registerModule(input: CreateModuleInput): Promise<ApiResult<RegisteredModule>>;
   registerIntegration(input: CreateIntegrationInput): Promise<ApiResult<IntegrationContract>>;
