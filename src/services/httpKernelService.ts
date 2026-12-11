@@ -4,6 +4,8 @@ import type {
   CoreContext,
   CoreRegistry,
   CoreAuditResponse,
+  CoreUsersResponse,
+  CoreRolesResponse,
   CreateApplicationInput,
   CreateDemoUserInput,
   CreateIntegrationInput,
@@ -138,6 +140,16 @@ export class HttpKernelService implements IKernelApiContract {
   getCoreAuditEvents(applicationSlug: string, limit = 50): Promise<ApiResult<CoreAuditResponse>> {
     const query = new URLSearchParams({ application_slug: applicationSlug, limit: String(limit) });
     return this.request(`/api/v1/core/audit-events?${query.toString()}`);
+  }
+
+  getCoreUsers(applicationSlug: string): Promise<ApiResult<CoreUsersResponse>> {
+    const query = new URLSearchParams({ application_slug: applicationSlug });
+    return this.request(`/api/v1/core/users?${query.toString()}`);
+  }
+
+  getCoreRoles(applicationSlug: string): Promise<ApiResult<CoreRolesResponse>> {
+    const query = new URLSearchParams({ application_slug: applicationSlug });
+    return this.request(`/api/v1/core/roles?${query.toString()}`);
   }
 
   getSnapshot(): Promise<ApiResult<KernelSnapshot>> {
