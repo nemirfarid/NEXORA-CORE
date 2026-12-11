@@ -15,7 +15,7 @@ from app.db.models import (
     Role,
     RolePermission,
 )
-from app.db.session import build_engine, build_session_factory, get_db_session
+from app.db.session import get_db_session
 from app.main import create_app
 
 PRINCIPAL = AuthenticatedPrincipal("https://issuer.example", "http-api-user")
