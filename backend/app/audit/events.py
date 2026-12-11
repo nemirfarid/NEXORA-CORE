@@ -19,7 +19,9 @@ ALLOWED_CHANGED_FIELDS = {"module_key", "display_name", "is_enabled", "config_js
 def sanitize_audit_metadata(metadata: dict[str, Any] | None) -> dict[str, Any]:
     """Keep only typed, bounded identifiers; never stringify arbitrary objects."""
     safe: dict[str, Any] = {}
-    for key, value in (metadata or {}).items():
+    if not isinstance(metadata, dict):
+        return safe
+    for key, value in metadata.items():
         if key not in ALLOWED_METADATA_KEYS:
             continue
         if key == "module_key":
@@ -59,15 +61,28 @@ class AuditEventRepository:
         request_id: str | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> AuditEvent:
-        if action not in ALLOWED_ACTIONS:
+        if not isinstance(action, str) or action not in ALLOWED_ACTIONS:
             raise ValueError("Unsupported audit action")
-        if not application_id or len(application_id) > 36:
+        if not isinstance(application_id, str) or not application_id or len(application_id) > 36:
             raise ValueError("Invalid application scope")
-        if not resource_type or len(resource_type) > 100:
+        if not isinstance(resource_type, str) or not resource_type or len(resource_type) > 100:
             raise ValueError("Invalid audit resource type")
-        if not resource_id or len(resource_id) > 120:
+        if not isinstance(resource_id, str) or not resource_id or len(resource_id) > 120:
             raise ValueError("Invalid audit resource identifier")
-        safe_request_id = request_id if request_id and REQUEST_ID_PATTERN.fullmatch(request_id) else None
+        if (
+            not isinstance(principal.issuer, str)
+            or not principal.issuer
+            or len(principal.issuer) > 500
+            or not isinstance(principal.subject, str)
+            or not principal.subject
+            or len(principal.subject) > 255
+        ):
+            raise ValueError("Invalid audit actor identity")
+        safe_request_id = (
+            request_id
+            if isinstance(request_id, str) and REQUEST_ID_PATTERN.fullmatch(request_id)
+            else None
+        )
 
         if self.session.get_bind().dialect.name == "postgresql":
             self.session.execute(
