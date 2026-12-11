@@ -242,7 +242,7 @@ export default function App() {
           {coreRegistryError ? (
             <p role="status" className="mt-2 text-amber-800">{t.common.coreRegistryUnavailable}: {translateApiError(coreRegistryError, coreRegistryError)}</p>
           ) : !coreRegistry ? (
-            <p className="mt-2 text-slate-600">{t.common.loadingPreview}</p>
+            <p className="mt-2 text-slate-600">{t.common.coreRegistryLoading}</p>
           ) : coreRegistry.applications.length === 0 ? (
             <p className="mt-2 text-slate-600">{t.common.coreRegistryNoApplications}</p>
           ) : (
