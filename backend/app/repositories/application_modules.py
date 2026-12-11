@@ -1,6 +1,6 @@
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.auth.authorization import has_permission
@@ -38,6 +38,11 @@ class ApplicationScopedModuleRepository:
         )
         if application_id is None:
             raise ScopedResourceNotFoundError("Application not found")
+        if self.session.get_bind().dialect.name == "postgresql":
+            self.session.execute(
+                text("SELECT set_config('app.current_application_id', :application_id, true)"),
+                {"application_id": application_id},
+            )
         return application_id
 
     def list_modules(
