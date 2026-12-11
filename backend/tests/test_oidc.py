@@ -282,3 +282,63 @@ def test_decode_access_token_rejects_invalid_oidc_subject(monkeypatch, subject):
 
     with pytest.raises(jwt.InvalidTokenError):
         decode_access_token(token, settings)
+
+
+@pytest.mark.parametrize("subject", [123, True, ["subject"], {"value": "subject"}])
+def test_decode_access_token_rejects_non_string_subject_claims(monkeypatch, subject):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": settings.oidc_audience,
+            "sub": subject,
+            "iat": now,
+            "exp": now + 300,
+        },
+        private_key,
+        algorithm="RS256",
+    )
+
+    with pytest.raises(jwt.InvalidTokenError, match="Token subject is invalid"):
+        decode_access_token(token, settings)
+
+
+def test_decode_access_token_accepts_maximum_length_oidc_subject(monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout, cache_jwk_set, lifespan: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    subject = "s" * 255
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": settings.oidc_audience,
+            "sub": subject,
+            "iat": now,
+            "exp": now + 300,
+        },
+        private_key,
+        algorithm="RS256",
+    )
+
+    principal = decode_access_token(token, settings)
+    assert principal.subject == subject
