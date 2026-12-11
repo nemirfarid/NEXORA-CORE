@@ -17,7 +17,7 @@ import { ModulesSection } from './sections/ModulesSection';
 import { RolesSection } from './sections/RolesSection';
 import { SettingsSection } from './sections/SettingsSection';
 import { UsersSection } from './sections/UsersSection';
-import { kernelService } from './services/kernelService';
+import { kernelBackendMode, kernelService } from './services/kernelService';
 import type {
   KernelSettings,
   KernelSnapshot,
@@ -194,7 +194,7 @@ export default function App() {
       language={language}
       onChangeLanguage={handleLanguageChange}
       onQuickRegisterApp={handleQuickRegisterApp}
-      showDemoBanner={snapshot?.settings.showDemoWatermarkNotice ?? true}
+      showDemoBanner={kernelBackendMode === 'demo' && (snapshot?.settings.showDemoWatermarkNotice ?? true)}
       t={t}
     >
       {coreContext && (
@@ -229,6 +229,11 @@ export default function App() {
           retryLabel={t.common.clearError}
           onRetry={() => setSimulatedError(false)}
         />
+      ) : kernelBackendMode === 'api' && !snapshot && !loading ? (
+        <section role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
+          <h2 className="font-semibold text-slate-900">{t.common.apiSnapshotUnavailableTitle}</h2>
+          <p className="mt-2 text-slate-600">{t.common.apiSnapshotUnavailable}</p>
+        </section>
       ) : loadError ? (
         <ErrorBanner
           title={t.common.apiConnectionErrorTitle}
