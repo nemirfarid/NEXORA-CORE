@@ -23,6 +23,17 @@ export type ApiErrorCode =
   | 'SERVER_ERROR'
   | 'NOT_IMPLEMENTED';
 
+export interface CoreContext {
+  contract_version: 'nexora.core.context.v1';
+  principal: { issuer: string; subject: string };
+  identity: { registered: boolean; active: boolean };
+  applications: Array<{
+    slug: string;
+    name: string;
+    membership_active: true;
+  }>;
+}
+
 export interface ApiError {
   code: ApiErrorCode;
   message: string;
@@ -92,6 +103,7 @@ export interface ApiContractEndpointSpec {
  */
 export interface IKernelApiContract {
   getSnapshot(): Promise<ApiResult<KernelSnapshot>>;
+  getCoreContext?(): Promise<ApiResult<CoreContext>>;
   registerApplication(input: CreateApplicationInput): Promise<ApiResult<RegisteredApplication>>;
   registerModule(input: CreateModuleInput): Promise<ApiResult<RegisteredModule>>;
   registerIntegration(input: CreateIntegrationInput): Promise<ApiResult<IntegrationContract>>;
