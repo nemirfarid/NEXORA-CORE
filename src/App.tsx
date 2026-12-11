@@ -280,7 +280,7 @@ export default function App() {
           retryLabel={t.common.clearError}
           onRetry={() => setSimulatedError(false)}
         />
-      ) : kernelBackendMode === 'api' && !snapshot && !loading && !['applications', 'modules'].includes(activeSection) ? (
+      ) : kernelBackendMode === 'api' && !['applications', 'modules'].includes(activeSection) ? (
         <section role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
           <h2 className="font-semibold text-slate-900">{t.common.apiSnapshotUnavailableTitle}</h2>
           <p className="mt-2 text-slate-600">{t.common.apiSnapshotUnavailable}</p>
