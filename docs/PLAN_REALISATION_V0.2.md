@@ -932,3 +932,14 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Code commit: `8258e1de9c10b6d36b2f658c1f8ce6a108fc6732`.
 - This validates trigger behavior in the isolated restored CI database only. It is not production recovery certification and does not change audit schema, application routes, permissions, production data or ecosystem repositories.
 - Validation on final head `effbb59394cc37a22229fae579d019544a0cde78`: Backend CI passed on push run `48884241137` and PR run `48884249108`; backend tests, PostgreSQL migration/restricted-role setup, restore rehearsal and frontend type-check/build all succeeded. Security Audit passed on push run `48884241166` and PR run `48884249021` (Gitleaks, Python and JavaScript dependency audits).
+
+
+## Vérification comportementale RLS après restauration — append-only et écritures runtime (2026-12-11)
+
+- Le rehearsal PostgreSQL restaure désormais une base temporaire puis vérifie les écritures sous le rôle restreint `nexora_app`, avec contexte transactionnel applicatif.
+- Le rôle runtime peut ajouter un module et un événement d'audit dans l'application autorisée.
+- Les insertions visant une autre application doivent être rejetées pour les modules comme pour les événements d'audit.
+- Les contrôles de lecture sans contexte, avec le bon contexte et avec un autre contexte restent exécutés. Les opérations de vérification sont annulées par `ROLLBACK`, et les bases temporaires sont supprimées par le nettoyage du script.
+- Commit de test : `3eecfded6c66202cda4a37fbb93c7c33174bacdc`.
+- Validation sur ce HEAD : Backend CI push `48886186445` et PR `48886195578` réussis (tests backend, migration PostgreSQL, rôle runtime restreint, restauration, type-check et build frontend). Security Audit push `48886186333` et PR `48886195595` réussis (Gitleaks, audit des dépendances Python et JavaScript).
+- Cette preuve porte sur le scénario CI isolé ; elle ne constitue ni une certification de restauration en production, ni une autorisation de déploiement. Aucun schéma de production, fournisseur OIDC, privilège persistant ou dépôt applicatif n'a été modifié.
