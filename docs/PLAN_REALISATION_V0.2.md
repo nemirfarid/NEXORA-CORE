@@ -127,3 +127,10 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - PR #1 remains open and draft, not merged; base `main` remains at `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
 - Remaining gates: identity-provider selection and browser Authorization Code + PKCE integration; controlled identity/membership provisioning; complete frontend snapshot migration; export isolation; ABAC for non-registry resources; human approvals; accessibility/localization regression; production-like backup/restore and incident runbooks; TLS, monitoring and deployment configuration; independent security review.
 - No changes were made to BEAUTIZY, MEDIZY or ILMIZY repositories or production systems.
+
+## Latest CI maintenance — 2026-12-11
+
+- Updated GitHub Actions references in both workflows from `actions/checkout@v4` to `actions/checkout@v7` and from `actions/setup-python@v5` to `actions/setup-python@v7`, using the maintained Node.js 24-compatible action majors documented upstream.
+- Backend CI passed on push run `48869772148` and PR run `48869776156`: PostgreSQL initialization, migrations, restricted-role provisioning, backend tests, restore rehearsal, frontend lockfile/type-check/build all succeeded.
+- Security Audit passed on push run `48869772065` and PR run `48869776015`: Gitleaks, Python dependency audit and JavaScript dependency audit all succeeded.
+- This maintenance changes workflow action versions only; it does not change application runtime behavior. The PR remains draft and all external identity, provisioning, production recovery and release-readiness gates remain open.
