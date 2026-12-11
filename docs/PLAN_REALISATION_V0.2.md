@@ -922,7 +922,7 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Le rehearsal de restauration vérifie désormais le comportement effectif des politiques restaurées sous le rôle PostgreSQL runtime restreint `nexora_app`, en plus de leur présence dans `pg_policies`.
 - Après restauration dans une base temporaire, le script accorde uniquement USAGE sur le schéma public et SELECT sur les deux tables de test, passe localement au rôle runtime, puis vérifie : zéro ligne sans contexte applicatif, une ligne avec l'identifiant applicatif restauré, et zéro ligne avec un autre identifiant.
 - Le test s'exécute dans une transaction annulée (`ROLLBACK`) et la base cible est supprimée par le nettoyage du rehearsal. Aucun rôle, grant, schéma ou donnée persistant hors des bases temporaires du CI n'est modifié.
-- ) ; la validation CI du HEAD corrigé est en attente.
+- Cette étape avait été en attente lors de la rédaction initiale ; la validation finale du rehearsal a ensuite été confirmée sur le HEAD `effbb59394cc37a22229fae579d019544a0cde78` (Backend CI et Security Audit, push et PR réussis).
 
 
 ## PostgreSQL restore rehearsal — append-only behavior (2026-12-11)
@@ -943,3 +943,13 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Commit de test : `3eecfded6c66202cda4a37fbb93c7c33174bacdc`.
 - Validation sur ce HEAD : Backend CI push `48886186445` et PR `48886195578` réussis (tests backend, migration PostgreSQL, rôle runtime restreint, restauration, type-check et build frontend). Security Audit push `48886186333` et PR `48886195595` réussis (Gitleaks, audit des dépendances Python et JavaScript).
 - Cette preuve porte sur le scénario CI isolé ; elle ne constitue ni une certification de restauration en production, ni une autorisation de déploiement. Aucun schéma de production, fournisseur OIDC, privilège persistant ou dépôt applicatif n'a été modifié.
+
+
+## Correction des privilèges après restauration PostgreSQL — 2026-12-11
+
+- Le test de restauration avait échoué après l'ajout de la vérification des privilèges effectifs du rôle runtime : le contrôle des sept tables de gouvernance s'exécutait avant l'octroi des droits de lecture nécessaires dans la base restaurée.
+- Correction dans `backend/scripts/postgres_restore_rehearsal.sh` : déplacer les seuls `GRANT USAGE` et `GRANT SELECT` requis avant l'assertion des privilèges ; conserver les droits d'écriture séparés sur `application_modules` et `audit_events`.
+- Aucun privilège d'écriture n'est accordé sur `applications`, `identities`, `memberships`, `roles`, `permissions`, `membership_roles` ou `role_permissions`.
+- Commit correctif : `27e72cf5de9a14ebeb47db02f445b18edfe0ac27`.
+- Validation confirmée sur ce commit : Backend CI push `48890143960` et PR `48890149376` réussis (tests backend et frontend) ; Security Audit push `48890143892` et PR `48890149298` réussis (Gitleaks, audit Python et audit JavaScript).
+- La preuve reste limitée au rehearsal PostgreSQL dans les bases temporaires du CI. Elle ne certifie pas une restauration de production et n'autorise aucun déploiement.
