@@ -56,6 +56,7 @@ def test_alembic_upgrade_and_downgrade(tmp_path):
             "membership_roles",
             "role_permissions",
             "application_modules",
+            "audit_events",
         }
         assert expected.issubset(table_names)
         command.check(config)
