@@ -1,5 +1,6 @@
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,13 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"])
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    @field_validator("api_v1_prefix")
+    @classmethod
+    def validate_api_prefix(cls, prefix: str) -> str:
+        if not prefix.startswith("/") or prefix == "/" or prefix.endswith("/") or "//" in prefix:
+            raise ValueError("API_V1_PREFIX must be a normalized absolute path")
+        return prefix
+
     @field_validator("cors_origins")
     @classmethod
     def validate_origins(cls, origins: list[str]) -> list[str]:
@@ -27,19 +35,28 @@ class Settings(BaseSettings):
         if not cleaned or "*" in cleaned:
             raise ValueError("CORS_ORIGINS must contain explicit origins; wildcard is forbidden")
         for origin in cleaned:
-            if not origin.startswith(("http://", "https://")):
-                raise ValueError("Each CORS origin must be an absolute http(s) origin")
-            if any(char in origin for char in ("*", "\\n", "\\r")):
-                raise ValueError("Invalid character in CORS origin")
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.netloc
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or parsed.username
+                or parsed.password
+                or "*" in origin
+                or any(ord(char) < 32 for char in origin)
+            ):
+                raise ValueError("Each CORS origin must be a valid bare http(s) origin")
         return cleaned
 
     @model_validator(mode="after")
     def validate_production_origins(self):
         if self.app_env == "production":
-            if any("localhost" in origin or "127.0.0.1" in origin for origin in self.cors_origins):
-                raise ValueError("Production CORS origins must not point to localhost")
-            if any(not origin.startswith("https://") for origin in self.cors_origins):
-                raise ValueError("Production CORS origins must use HTTPS")
+            for origin in self.cors_origins:
+                parsed = urlsplit(origin)
+                if parsed.scheme != "https" or parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
+                    raise ValueError("Production CORS origins must use HTTPS and must not point to localhost")
         return self
 
 
