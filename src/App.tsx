@@ -13,6 +13,8 @@ import { getDirection, TRANSLATIONS } from './i18n/translations';
 import { ApplicationsSection } from './sections/ApplicationsSection';
 import { AuditSection } from './sections/AuditSection';
 import { CoreAuditSection } from './sections/CoreAuditSection';
+import { CoreUsersSection } from './sections/CoreUsersSection';
+import { CoreRolesSection } from './sections/CoreRolesSection';
 import { DashboardSection } from './sections/DashboardSection';
 import { IntegrationsSection } from './sections/IntegrationsSection';
 import { ModulesSection } from './sections/ModulesSection';
@@ -281,12 +283,12 @@ export default function App() {
           retryLabel={t.common.clearError}
           onRetry={() => setSimulatedError(false)}
         />
-      ) : kernelBackendMode === 'api' && !['applications', 'modules', 'audit'].includes(activeSection) ? (
+      ) : kernelBackendMode === 'api' && !['applications', 'modules', 'users', 'roles', 'audit'].includes(activeSection) ? (
         <section role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
           <h2 className="font-semibold text-slate-900">{t.common.apiSnapshotUnavailableTitle}</h2>
           <p className="mt-2 text-slate-600">{t.common.apiSnapshotUnavailable}</p>
         </section>
-      ) : loadError && !(kernelBackendMode === 'api' && ['applications', 'modules', 'audit'].includes(activeSection)) ? (
+      ) : loadError && !(kernelBackendMode === 'api' && ['applications', 'modules', 'users', 'roles', 'audit'].includes(activeSection)) ? (
         <ErrorBanner
           title={t.common.apiConnectionErrorTitle}
           message={translateApiError(loadError, loadError)}
@@ -402,7 +404,11 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'users' && (
+          {activeSection === 'users' && kernelBackendMode === 'api' && (
+            <CoreUsersSection registry={coreRegistry} registryError={coreRegistryError} t={t} />
+          )}
+
+          {activeSection === 'users' && kernelBackendMode !== 'api' && (
             <UsersSection
               users={snapshot!.users}
               applications={snapshot!.applications}
@@ -413,12 +419,12 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'roles' && (
-            <RolesSection
-              roles={snapshot!.roles}
-              language={language}
-              t={t}
-            />
+          {activeSection === 'roles' && kernelBackendMode === 'api' && (
+            <CoreRolesSection registry={coreRegistry} registryError={coreRegistryError} t={t} />
+          )}
+
+          {activeSection === 'roles' && kernelBackendMode !== 'api' && (
+            <RolesSection roles={snapshot!.roles} language={language} t={t} />
           )}
 
           {activeSection === 'audit' && kernelBackendMode === 'api' && (
