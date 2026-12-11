@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, UniqueConstraint, false, func, true
+from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, Index, UniqueConstraint, false, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -51,7 +51,7 @@ class Identity(Base):
 
 class Membership(Base):
     __tablename__ = "memberships"
-    __table_args__ = (UniqueConstraint("identity_id", "application_id", name="uq_membership_identity_application"),)
+    __table_args__ = (\n        UniqueConstraint("identity_id", "application_id", name="uq_membership_identity_application"),\n        Index("ix_memberships_application_id", "application_id"),\n    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     identity_id: Mapped[str] = mapped_column(ForeignKey("identities.id", ondelete="CASCADE"), nullable=False)
