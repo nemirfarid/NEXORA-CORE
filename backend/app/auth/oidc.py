@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import jwt
@@ -17,11 +18,17 @@ class AuthenticatedPrincipal:
     subject: str
 
 
+@lru_cache(maxsize=16)
+def _get_jwks_client(jwks_url: str) -> PyJWKClient:
+    """Reuse a JWKS client so its bounded key-set cache survives requests."""
+    return PyJWKClient(jwks_url, timeout=5, cache_jwk_set=True, lifespan=300)
+
+
 def decode_access_token(token: str, settings: Settings) -> AuthenticatedPrincipal:
     if not settings.oidc_issuer or not settings.oidc_audience or not settings.oidc_jwks_url:
         raise OIDCConfigurationError("OIDC is not configured")
 
-    jwks_client = PyJWKClient(settings.oidc_jwks_url, timeout=5)
+    jwks_client = _get_jwks_client(settings.oidc_jwks_url)
     signing_key = jwks_client.get_signing_key_from_jwt(token).key
     claims: dict[str, Any] = jwt.decode(
         token,
