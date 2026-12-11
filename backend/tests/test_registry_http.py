@@ -618,3 +618,50 @@ def test_core_users_and_roles_reads_deny_inactive_calling_identity_or_membership
     finally:
         client.close()
         application.state.engine.dispose()
+
+
+def test_registry_audit_persists_middleware_request_id(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        created = client.post(
+            base,
+            json={"module_key": "request-trace", "display_name": "Request trace"},
+            headers={"X-Request-ID": "bad value!"},
+        )
+        assert created.status_code == 201
+        generated_request_id = created.headers["X-Request-ID"]
+        assert generated_request_id != "bad value!"
+
+        module_id = created.json()["id"]
+        with application.state.session_factory() as session:
+            event = session.scalar(
+                select(AuditEvent).where(
+                    AuditEvent.action == "module.created",
+                    AuditEvent.resource_id == module_id,
+                )
+            )
+            assert event is not None
+            assert event.request_id == generated_request_id
+
+        valid_request_id = "trace-2026.12_registry"
+        updated = client.patch(
+            f"{base}/{module_id}",
+            json={"display_name": "Request trace updated"},
+            headers={"X-Request-ID": valid_request_id},
+        )
+        assert updated.status_code == 200
+        assert updated.headers["X-Request-ID"] == valid_request_id
+
+        with application.state.session_factory() as session:
+            event = session.scalar(
+                select(AuditEvent).where(
+                    AuditEvent.action == "module.updated",
+                    AuditEvent.resource_id == module_id,
+                )
+            )
+            assert event is not None
+            assert event.request_id == valid_request_id
+    finally:
+        client.close()
+        application.state.engine.dispose()
