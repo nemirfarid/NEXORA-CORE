@@ -79,3 +79,79 @@ def read_core_context(
         "identity": {"registered": True, "active": identity.is_active},
         "applications": applications,
     }
+
+
+@router.get("/registry")
+def read_core_registry(
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+):
+    """Return minimal registry metadata for applications the caller may read.
+
+    The response deliberately excludes config_json and all application business data.
+    Every module query is scoped to one authorized application before touching RLS data.
+    """
+    identity = session.scalar(
+        select(Identity).where(
+            Identity.issuer == principal.issuer,
+            Identity.subject == principal.subject,
+        )
+    )
+    if identity is None or not identity.is_active:
+        return {
+            "contract_version": "nexora.core.registry.v1",
+            "applications": [],
+        }
+
+    memberships = session.execute(
+        select(Application.id, Application.slug, Application.name)
+        .join(Membership, Membership.application_id == Application.id)
+        .where(
+            Membership.identity_id == identity.id,
+            Membership.is_active.is_(True),
+            Application.is_enabled.is_(True),
+        )
+        .order_by(Application.slug)
+    ).all()
+
+    applications = []
+    for application_id, slug, name in memberships:
+        if not has_permission(session, principal, slug, "registry:read"):
+            continue
+        if session.get_bind().dialect.name == "postgresql":
+            session.execute(
+                text("SELECT set_config('app.current_application_id', :application_id, true)"),
+                {"application_id": application_id},
+            )
+        modules = session.execute(
+            select(
+                ApplicationModule.id,
+                ApplicationModule.module_key,
+                ApplicationModule.display_name,
+                ApplicationModule.is_enabled,
+                ApplicationModule.created_at,
+            )
+            .where(ApplicationModule.application_id == application_id)
+            .order_by(ApplicationModule.module_key)
+        ).all()
+        applications.append({
+            "id": application_id,
+            "slug": slug,
+            "name": name,
+            "module_count": len(modules),
+            "modules": [
+                {
+                    "id": module_id,
+                    "module_key": module_key,
+                    "display_name": display_name,
+                    "is_enabled": is_enabled,
+                    "created_at": created_at.isoformat() if created_at else None,
+                }
+                for module_id, module_key, display_name, is_enabled, created_at in modules
+            ],
+        })
+
+    return {
+        "contract_version": "nexora.core.registry.v1",
+        "applications": applications,
+    }
