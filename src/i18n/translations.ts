@@ -39,6 +39,7 @@ export interface TranslationDictionary {
     clearError: string;
     simulatedErrorTitle: string;
     simulatedErrorBody: string;
+    apiConnectionErrorTitle: string;
     retry: string;
   };
   dashboard: {
@@ -218,6 +219,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       simulatedErrorTitle: 'Erreur simulée du contrat d’API',
       simulatedErrorBody:
         'Démonstration de gestion d’incident : le noyau a interrompu la requête locale sans compromettre l’isolation des applications.',
+      apiConnectionErrorTitle: 'Connexion au noyau impossible',
       retry: 'Réessayer',
     },
     dashboard: {
@@ -387,6 +389,13 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       DUPLICATE_HANDLE: 'Cet identifiant fictif existe déjà dans l’annuaire.',
       STRICT_ISOLATION_LOCKED_V01:
         'Impossible de désactiver le cloisonnement strict dans la version 0.1.0.',
+      AUTHENTICATION_REQUIRED: 'Une authentification est requise pour accéder au serveur.',
+      SESSION_EXPIRED: 'La session a expiré. Reconnectez-vous auprès du fournisseur d’identité.',
+      PERMISSION_DENIED: 'Votre compte ne possède pas les autorisations nécessaires.',
+      SERVICE_UNAVAILABLE: 'Le service API est indisponible ou mal configuré.',
+      NETWORK_ERROR: 'Impossible de joindre le serveur NEXORA CORE.',
+      SERVER_ERROR: 'Le serveur a rencontré une erreur inattendue.',
+      NOT_IMPLEMENTED: 'Cette opération n’est pas encore disponible sur le serveur.',
       UNKNOWN_APPLICATION: 'L’application sélectionnée est introuvable.',
     },
   },
@@ -436,6 +445,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       simulatedErrorTitle: 'Simulated API contract error',
       simulatedErrorBody:
         'Error handling demonstration: the kernel halted the local request while preserving strict application isolation.',
+      apiConnectionErrorTitle: 'Cannot connect to NEXORA CORE',
       retry: 'Retry',
     },
     dashboard: {
@@ -604,6 +614,13 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       DUPLICATE_HANDLE: 'This mock handle already exists in the directory.',
       STRICT_ISOLATION_LOCKED_V01:
         'Strict isolation cannot be disabled in NEXORA CORE v0.1.0.',
+      AUTHENTICATION_REQUIRED: 'Sign-in is required to access the backend.',
+      SESSION_EXPIRED: 'Your session has expired. Sign in again with the identity provider.',
+      PERMISSION_DENIED: 'Your account does not have the required permission.',
+      SERVICE_UNAVAILABLE: 'The API service is unavailable or not configured.',
+      NETWORK_ERROR: 'Could not reach the NEXORA CORE server.',
+      SERVER_ERROR: 'The server encountered an unexpected error.',
+      NOT_IMPLEMENTED: 'This operation is not available on the backend yet.',
       UNKNOWN_APPLICATION: 'Selected application could not be found.',
     },
   },
@@ -653,6 +670,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       simulatedErrorTitle: 'خطأ محاكى في عقد الواجهة',
       simulatedErrorBody:
         'عرض لمعالجة الأخطاء: أوقفت النواة الطلب المحلي مع الحفاظ الكامل على عزل التطبيقات.',
+      apiConnectionErrorTitle: 'تعذر الاتصال بنواة NEXORA',
       retry: 'إعادة المحاولة',
     },
     dashboard: {
@@ -821,6 +839,13 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       DUPLICATE_HANDLE: 'هذا المعرّف التجريبي مسجل مسبقاً في الدليل.',
       STRICT_ISOLATION_LOCKED_V01:
         'لا يمكن تعطيل العزل الصارم في الإصدار NEXORA CORE v0.1.0.',
+      AUTHENTICATION_REQUIRED: 'يلزم تسجيل الدخول للوصول إلى الخادم.',
+      SESSION_EXPIRED: 'انتهت الجلسة. يرجى تسجيل الدخول مجدداً عبر مزود الهوية.',
+      PERMISSION_DENIED: 'لا يملك حسابك الصلاحيات المطلوبة.',
+      SERVICE_UNAVAILABLE: 'خدمة API غير متاحة أو لم يتم إعدادها.',
+      NETWORK_ERROR: 'تعذر الاتصال بخادم NEXORA CORE.',
+      SERVER_ERROR: 'حدث خطأ غير متوقع في الخادم.',
+      NOT_IMPLEMENTED: 'هذه العملية غير متاحة على الخادم حتى الآن.',
       UNKNOWN_APPLICATION: 'تعذر العثور على التطبيق المحدد.',
     },
   },
