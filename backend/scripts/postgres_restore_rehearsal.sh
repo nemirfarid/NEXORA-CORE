@@ -100,6 +100,7 @@ assert_query "SELECT count(*) FROM audit_events WHERE action='restore.probe'" "1
 # not merely that their catalog definitions survived the dump/restore.
 psql -v ON_ERROR_STOP=1 -d "$restore_target_db" <<'SQL'
 GRANT USAGE ON SCHEMA public TO nexora_app;
+GRANT SELECT ON applications, identities, memberships, roles, permissions, membership_roles, role_permissions TO nexora_app;
 GRANT SELECT ON application_modules, audit_events TO nexora_app;
 GRANT INSERT ON application_modules, audit_events TO nexora_app;
 BEGIN;
