@@ -37,3 +37,10 @@ Les événements de succès sont insérés dans la même transaction que l'opér
 - Le workflow de sécurité #48828782531 a réussi les trois contrôles : `pip-audit`, `npm audit` et Gitleaks sur l'historique complet (les deux faux positifs documentaires ont été limités à leurs commits historiques exacts).
 - Les opérations à fort impact (élévation de privilèges, export massif, transfert de propriété, suppression globale) ne sont pas disponibles. Un mécanisme d'approbation humaine devra être ajouté avant leur activation.
 - La conservation, la rotation, l'export sécurisé et la surveillance des journaux relèvent encore de la préparation à la production.
+
+
+## Lecture HTTP de l'audit CORE v1
+
+Le backend expose désormais `GET /api/v1/core/audit-events?application_slug={slug}&limit={n}` en lecture seule. L'appel exige une authentification OIDC et la permission RBAC explicite `audit:read` dans l'application demandée. La limite est bornée entre 1 et 100, les événements sont triés du plus récent au plus ancien, et PostgreSQL applique le périmètre transactionnel RLS avant la lecture. La réponse exclut l'issuer de l'acteur et toute donnée métier non présente dans les métadonnées d'audit autorisées. Aucun accès global ou contournement RLS n'est ajouté.
+
+Tests HTTP ajoutés : isolation entre BEAUTIZY et MEDIZY, refus sans permission, authentification obligatoire, plafond de pagination et vérification de la réponse minimisée. La permission `audit:read` doit être attribuée par un processus d'administration de confiance existant ; aucune route d'auto-attribution n'est créée.
