@@ -37,3 +37,10 @@ The backend exposes authenticated `GET /api/v1/core/registry` as a minimal read-
 For PostgreSQL, the endpoint sets the transaction-local application scope before each module query, preserving the existing RLS boundary. Applications without registry-read permission are omitted rather than exposed as empty or partially visible records. An inactive or unprovisioned identity receives an empty registry response.
 
 The frontend HTTP adapter now calls this endpoint and renders the server registry separately from the legacy demo snapshot in API mode. It does not coerce this DTO into the demo `RegisteredApplication` or `RegisteredModule` types. The remaining legacy sections remain unavailable in API mode until their own server contracts exist.
+
+
+## API-mode demo-data isolation — 2026-12-11
+
+The frontend now gates every section that has not yet received a server-backed contract. In API mode, only Applications and Modules render the authenticated CORE registry DTO. Dashboard, Integrations, Users, Roles, Audit and Settings show the localized snapshot-unavailable state regardless of whether the legacy snapshot endpoint happens to return a payload. This prevents a demo-shaped response from being mistaken for authoritative server data. Demo mode continues to use the local mock snapshot and its existing sections.
+
+Implementation commit: `afd750649d28ef62f3239456e7c421e838262829`. CI validation pending.
