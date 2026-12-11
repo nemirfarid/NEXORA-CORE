@@ -115,14 +115,15 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - No real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
 
 
-## Latest verification — 2026-12-11 (current head)
+## Latest verification — 2026-12-11
 
-- Current working head: `0fd532a6860deb268a9501fcc9bee7161c089ff1` on `work/technical-foundation-v0.2`.
-- PR #1 remains open and draft, not merged; base `main` remains at `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
+- Latest fully validated implementation checkpoint: `0fd532a6860deb268a9501fcc9bee7161c089ff1` on `work/technical-foundation-v0.2`.
 - Backend CI passed on both push (run `48839587408`) and pull request (run `48839596024`). PostgreSQL container startup, migrations, restricted application-role provisioning and the complete backend test step succeeded.
 - Frontend CI passed on both push and pull request: npm lockfile reproducibility, dependency installation, TypeScript check and Vite production build.
 - Security Audit passed on both push (run `48839587417`) and pull request (run `48839596000`): Python dependency audit, JavaScript dependency audit and full-history Gitleaks.
-- The previous explicitly counted baseline `4b23fb4e2d77380899584e1e8b8af236177920d3` reported 81 backend tests passed. The latest CI backend test step also succeeded; no new numeric test count is asserted here.
-- No identity provider, browser PKCE flow, controlled identity/membership provisioning, export endpoint, production deployment or independent security review exists yet.
+- Subsequent commits `03cb2d0` and `baa1bf6` update only the realization plan and architecture documentation; no runtime application code was changed in those commits.
+- CI for the documentation refresh is not yet complete: workflows for `03cb2d0` are in progress, and push workflows for `baa1bf6` are queued. The plan refresh itself will also trigger CI. Do not mark these documentation commits validated until their runs complete.
+- The previous explicitly counted backend baseline `4b23fb4e2d77380899584e1e8b8af236177920d3` reported 81 tests passed. The latest implementation CI test step also succeeded; no new numeric test count is asserted here.
+- PR #1 remains open and draft, not merged; base `main` remains at `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
 - Remaining gates: PostgreSQL concurrency tests and migration/restore rehearsal; identity-provider selection and PKCE; controlled provisioning; complete frontend snapshot migration; export isolation; ABAC for non-registry resources; human approvals; accessibility/localization regression; backup/restore, deployment and independent security review.
 - No changes were made to BEAUTIZY, MEDIZY or ILMIZY repositories or production systems.
