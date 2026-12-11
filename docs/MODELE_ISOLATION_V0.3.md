@@ -32,12 +32,15 @@ Cette preuve d'isolation porte uniquement sur le registre de modules détenu par
 - Modification et suppression inter-applications refusées.
 - Désactivation d'une identité retire ses permissions.
 - Une adhésion BEAUTIZY ne confère pas de droit MEDIZY.
+- La révocation d'une permission, d'une attribution de rôle, d'une adhésion, d'une identité ou la désactivation de l'application est prise en compte immédiatement par l'évaluation suivante.
+- Le test HTTP confirme qu'une adhésion désactivée entraîne un 403 à la requête suivante.
+- Les routes d'administration des rôles, adhésions et associations rôle-permission ne sont pas exposées ; un test HTTP de non-régression protège cette limite.
 - Avec un rôle PostgreSQL restreint et non propriétaire, la lecture directe sans scope ne retourne aucune ligne.
 - La portée transactionnelle PostgreSQL est remise à zéro après commit.
 
 ## Limites avant validation de production
 
-- Aucun endpoint HTTP CRUD de registre n'est encore exposé.
+- Les routes HTTP CRUD authentifiées du registre sont exposées sous `/api/v1/applications/{application_slug}/modules`, avec périmètre d'application résolu côté serveur.
 - Cette politique RLS couvre uniquement le registre de modules ; chaque future table app-owned doit être examinée séparément.
 - Les tests d'export/import, concurrence, restauration et contrôle indépendant restent à réaliser.
 - Aucune donnée réelle des trois applications n'est utilisée dans les tests.
