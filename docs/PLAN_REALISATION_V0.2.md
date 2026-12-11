@@ -209,3 +209,8 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - Implementation commits: `eecaa950c2a7b03842cf1e05f897ebf9345029d4` (screen), `34b6ab9c0647e9017766d40c2dda279145ff6386` (localization), `8b241d60b5fbdd1a4fbce02728350ec63e176a31` (API routing), `94f4a0209e75405f722a64fc05b5974071598d1f` (documentation). Contract and HTTP adapter commits precede these changes.
 - CI for this frontend integration is running. The Security Audit passed for the screen commit, while Backend CI and subsequent commit validations are still in progress. Do not treat this lot as validated until the latest PR-head runs complete.
 - This remains a read-only integration, not production readiness. No identity provider, permission grants, deployment, or ecosystem app repository was changed.
+
+
+### Validation follow-up — CORE audit frontend
+
+The first frontend CI attempts on intermediate commits identified a malformed import line introduced during the API-screen wiring. That syntax defect was corrected; the final implementation commit is `5fbb935172efab64c55309042bc113fd92ff29ee`. On that commit, Backend CI passed on push run `48876221368` and PR run `48876231122`; both backend test jobs, PostgreSQL migration/restricted-role setup and backup/restore rehearsal passed. Frontend TypeScript and Vite build passed in both runs. Security Audit passed on push run `48876221323` and PR run `48876231189` (Gitleaks, Python dependency audit and JavaScript dependency audit). This evidence applies to the audit frontend integration at the implementation commit; subsequent documentation-only commits still require their own CI checks.
