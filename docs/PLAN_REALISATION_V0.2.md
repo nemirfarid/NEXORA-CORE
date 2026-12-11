@@ -25,7 +25,7 @@ Acceptance: backend starts in local development, health endpoints behave correct
 - [x] Add SQLAlchemy models and Alembic migrations.
 - [x] Use SQLite for local development; configure PostgreSQL for production.
 - [x] Add UUID primary keys, unique constraints, foreign keys and indexes.
-- [ ] Add repository methods that require explicit authorized application scope.
+- [x] Add a CORE registry repository whose operations require an explicit Principal, application slug and permission.
 - [ ] Add concurrency tests and a production PostgreSQL migration/restore rehearsal.
 
 Acceptance: SQLite migrations upgrade and downgrade cleanly; schema parity is checked against ORM metadata; uniqueness and foreign-key constraints are tested. PostgreSQL deployment, concurrency and backup/restore rehearsal remain release-readiness gates.
@@ -43,12 +43,12 @@ Acceptance: authentication and permission primitives are implemented and unit-te
 
 ## Lot 4 — Isolation proof
 - [x] Apply explicit application scope to every app-owned repository operation currently implemented (CORE module registry).
-- [ ] Add PostgreSQL row-level security where suitable; relational constraints and foreign keys are already present.
+- [x] Add PostgreSQL row-level security to the CORE module registry; relational constraints and foreign keys are present.
 - [x] Test direct object-reference attacks against module IDs; forged application IDs are not accepted by repository APIs.
 - [x] Test cross-app denial for module list, read, create, update and delete.
 - [ ] Test export isolation and verify future HTTP registry routes cannot expose business payloads.
 
-Acceptance: initial repository-level isolation proof is green (36 CI tests). Lot 4 remains open for PostgreSQL RLS, export tests and HTTP route verification.
+Acceptance: initial repository-level isolation proof is green (37 CI tests, including a live PostgreSQL test with a restricted non-owner role). Lot 4 remains open for export tests, HTTP route verification and equivalent controls on future app-owned tables.
 
 ## Lot 5 — Governance and audit
 - [ ] Generate audit events on the server after authorized actions.
@@ -89,5 +89,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 
 - Working branch: `work/technical-foundation-v0.2`.
 - Latest Lot 3 checkpoint: provider-neutral OIDC RS256 verifier, `/api/v1/me`, identity/application/membership/role/permission schema, and app-scoped authorization dependency.
-- Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. See `docs/MODELE_ISOLATION_V0.3.md`.
+- Lot 4 initial proof: `ApplicationScopedModuleRepository` derives application IDs server-side, scopes each CRUD query, and passes negative cross-app tests. PostgreSQL RLS is enabled and forced on `application_modules`, verified using a restricted non-owner database role in CI. See `docs/MODELE_ISOLATION_V0.3.md`.
 - No identity provider is connected, no real user credentials are configured, no default administrator is seeded, and no production deployment has occurred.
