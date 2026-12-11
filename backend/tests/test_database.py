@@ -45,10 +45,22 @@ def test_alembic_upgrade_and_downgrade(tmp_path):
     command.upgrade(config, "head")
     engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
     try:
-        table_names = set(inspect(engine).get_table_names())\n        assert {"core_settings", "applications", "identities", "memberships", "roles", "permissions", "membership_roles", "role_permissions"}.issubset(table_names)\n        command.check(config)
+        table_names = set(inspect(engine).get_table_names())
+        expected = {
+            "core_settings",
+            "applications",
+            "identities",
+            "memberships",
+            "roles",
+            "permissions",
+            "membership_roles",
+            "role_permissions",
+        }
+        assert expected.issubset(table_names)
+        command.check(config)
         command.downgrade(config, "base")
         assert "core_settings" not in inspect(engine).get_table_names()
         command.upgrade(config, "head")
-        assert "core_settings" in inspect(engine).get_table_names()
+        assert expected.issubset(set(inspect(engine).get_table_names()))
     finally:
         engine.dispose()
