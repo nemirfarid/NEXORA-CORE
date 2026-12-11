@@ -292,3 +292,10 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - The test also records the deliberately narrow current write contract: INSERT/UPDATE/DELETE on application_modules; INSERT only on audit_events, with UPDATE/DELETE/TRUNCATE denied so append-only history cannot be altered through table grants.
 - This test inspects PostgreSQL effective privileges only. It does not change grants, roles, schema, rows or application behavior. It does not claim the existing broad SELECT grants are least-privilege; reducing those requires a separately reviewed query-access matrix.
 - Test commit: `b6359f7d8493e01079530bc0439b9fd1621b9023`. CI validation for this head is pending; no pass is claimed until all push and PR workflows complete.
+
+
+## PostgreSQL restore RLS-policy verification — 2026-12-11
+- Extended the isolated custom-format restore rehearsal to verify that both application-scoped policies (application_modules_app_scope and audit_events_app_scope) survive restoration.
+- The assertion checks each policy is present, applies to all commands, and retains both USING and WITH CHECK expressions referencing the transaction-local app.current_application_id setting. Existing checks for ENABLE/FORCE RLS and append-only audit triggers remain in place.
+- Test-script commit: 1cc0043b53ce36326dc7a7f7a79372c5ce3387bd. CI for this change is pending; no restore-policy pass is claimed until the exact head completes both push and PR workflows.
+- This changes only the disposable CI rehearsal script and documentation. No migration, live database, grant, role, identity, membership, application repository or deployment was changed.
