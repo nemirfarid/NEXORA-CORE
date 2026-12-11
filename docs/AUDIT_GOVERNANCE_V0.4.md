@@ -33,6 +33,7 @@ Les événements de succès sont insérés dans la même transaction que l'opér
 - Les routes HTTP authentifiées de gestion du registre sont exposées sous `/api/v1/applications/{application_slug}/modules` : liste, lecture, création, modification et suppression. Elles exigent OIDC et les permissions propres à l'application.
 - Les tests HTTP vérifient notamment qu'une révocation de membership prend effet sur la requête suivante.
 - Les refus d'autorisation ne sont pas persistés dans `audit_events`. Aucun contournement RLS ni privilège d'écriture global n'est utilisé pour les enregistrer. Une télémétrie de refus inter-périmètres nécessiterait un canal de sécurité séparé, conçu et contrôlé explicitement.
-- Le checkpoint GitHub Actions #192 a validé 52 tests backend, les migrations PostgreSQL et le provisionnement du rôle applicatif restreint ; le contrôle TypeScript et le build Vite frontend ont également réussi.
+- Le checkpoint GitHub Actions #48828782491 a validé 53 tests backend, les migrations PostgreSQL et le provisionnement du rôle applicatif restreint ; le contrôle TypeScript et le build Vite frontend ont également réussi.
+- Le workflow de sécurité #48828782531 a réussi les trois contrôles : `pip-audit`, `npm audit` et Gitleaks sur l'historique complet (les deux faux positifs documentaires ont été limités à leurs commits historiques exacts).
 - Les opérations à fort impact (élévation de privilèges, export massif, transfert de propriété, suppression globale) ne sont pas disponibles. Un mécanisme d'approbation humaine devra être ajouté avant leur activation.
 - La conservation, la rotation, l'export sécurisé et la surveillance des journaux relèvent encore de la préparation à la production.
