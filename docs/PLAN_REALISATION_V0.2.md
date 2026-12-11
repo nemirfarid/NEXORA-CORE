@@ -990,3 +990,16 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Les décisions GOV-01 à GOV-08 restent **NON DÉCIDÉES** dans `docs/GOVERNANCE_DECISION_REGISTER_V0.1.md`. Aucun workflow d'approbation ni migration du catalogue de rôles ne doit être implémenté avant les décisions et preuves requises.
 - Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été touché ; aucun déploiement n'a eu lieu.
 - Prochaine étape autorisée : obtenir et consigner les décisions GOV-01 à GOV-08 auprès des responsables compétents, puis réévaluer les gates GO / NO-GO. En leur absence, conserver le périmètre en lecture seule et ne pas inventer de configuration métier ou d'exploitation.
+
+## Checkpoint courant — 2026-12-12 — commit 9ec272f
+
+- Le commit documentaire courant est `9ec272f49c257b48939e1948ab826260eed24d25`. Il met à jour ce plan uniquement ; aucun runtime, modèle, schéma, migration, endpoint, permission, identité, membership, rôle, grant, secret ou donnée de production n'a été modifié.
+- Les quatre workflows portant sur ce HEAD exact sont terminés avec succès :
+  - Backend CI push : `48899145219`
+  - Security Audit push : `48899145220`
+  - Backend CI pull request : `48899150762`
+  - Security Audit pull request : `48899150816`
+- Les quatre exécutions sont terminées avec la conclusion `success`. Les jobs Backend CI et Security Audit ont tous réussi.
+- PR #1 est ouverte, en brouillon et non fusionnée ; son HEAD est `9ec272f49c257b48939e1948ab826260eed24d25`. La base `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
+- GOV-01 à GOV-08 restent **NON DÉCIDÉES**. Ce checkpoint CI ne lève aucune gate de gouvernance, n'autorise aucune migration ni route d'écriture et ne constitue pas une autorisation de déploiement.
+- Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été touché ; aucun déploiement n'a eu lieu.
