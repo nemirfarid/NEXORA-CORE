@@ -48,4 +48,4 @@ The current frontend `KernelSnapshot` is a demo-oriented aggregate containing us
 
 ## Validation status
 
-HTTP integration tests are authored for CRUD, auth, app-scope/IDOR denial, duplicate conflicts, malformed payloads, payload-size limits, credential-like config keys and empty/null PATCH bodies. Treat them as pending until a successful GitHub Actions run is visible on the branch.
+HTTP integration tests cover CRUD, authentication, app-scope/IDOR denial, duplicate conflicts, malformed payloads, payload-size limits, credential-like config keys, empty/null PATCH bodies, immediate membership revocation and the absence of self-service role/membership administration routes. GitHub Actions run #48828722688 passed 53 backend tests, PostgreSQL migrations and restricted-role RLS setup; frontend type-check and Vite build also passed. A subsequent test-environment update to `httpx2` passed 53 tests in run #48828782491. This is evidence for the tested engineering scope, not production certification.
