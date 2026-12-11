@@ -176,3 +176,5 @@ Acceptance: all mandatory gates pass, findings are resolved or formally accepted
 - No create/update controls are exposed for the read-only registry contract. Other API-mode sections remain gated pending their own backend contracts.
 - Implementation commits: `f3a4029b99502fff83c96ca36ef8a3ba62b763c0`, `a8fcba97fc90cf9203dbea04fed4ddd3f340ab1c`.
 - Frontend CI validation is pending for this change; no build or test pass is claimed until GitHub Actions completes.
+
+- Follow-up commit `d4769c44ba60837aa4cd18ba99f84d9de5130aef` ensures a failed legacy snapshot request does not route these two API-backed screens into the generic snapshot error view; their registry-specific loading/error/empty states remain visible.
