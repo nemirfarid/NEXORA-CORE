@@ -283,3 +283,12 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Le test vérifie également que le rôle runtime n'est propriétaire ni de `application_modules` ni de `audit_events`, afin que les assertions RLS s'exécutent bien sous un rôle non-owner.
 - Le test s'appuie sur les deux connexions PostgreSQL déjà configurées par le workflow CI (admin et runtime) et n'altère aucune donnée ni aucun privilège.
 - Commit test : `5c96401536483296f8b7cfa1911a3d25f3e6479d`. Validation CI en attente pour ce nouveau HEAD.
+
+
+## PostgreSQL runtime privilege matrix — 2026-12-11
+
+- Added a CI integration assertion for the effective table privileges of the configured runtime connection.
+- The runtime role must retain read access to the current CORE identity/authorization metadata tables, while having no INSERT, UPDATE, DELETE or TRUNCATE privilege on applications, identities, memberships, roles, permissions, membership_roles or role_permissions.
+- The test also records the deliberately narrow current write contract: INSERT/UPDATE/DELETE on application_modules; INSERT only on audit_events, with UPDATE/DELETE/TRUNCATE denied so append-only history cannot be altered through table grants.
+- This test inspects PostgreSQL effective privileges only. It does not change grants, roles, schema, rows or application behavior. It does not claim the existing broad SELECT grants are least-privilege; reducing those requires a separately reviewed query-access matrix.
+- Test commit: `b6359f7d8493e01079530bc0439b9fd1621b9023`. CI validation for this head is pending; no pass is claimed until all push and PR workflows complete.
