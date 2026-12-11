@@ -1,0 +1,87 @@
+import time
+
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+from app.auth.oidc import OIDCConfigurationError, decode_access_token
+from app.config import Settings
+
+
+class FakeSigningKey:
+    def __init__(self, key):
+        self.key = key
+
+
+class FakeJWKClient:
+    def __init__(self, key):
+        self.key = key
+
+    def get_signing_key_from_jwt(self, _token):
+        return FakeSigningKey(self.key)
+
+
+def test_decode_access_token_verifies_signature_and_claims(monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_key = private_key.public_key()
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout: FakeJWKClient(public_key),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": settings.oidc_audience,
+            "sub": "subject-abc",
+            "iat": now,
+            "exp": now + 300,
+        },
+        private_key,
+        algorithm="RS256",
+    )
+
+    principal = decode_access_token(token, settings)
+    assert principal.issuer == settings.oidc_issuer
+    assert principal.subject == "subject-abc"
+
+
+def test_decode_access_token_rejects_wrong_audience(monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        "app.auth.oidc.PyJWKClient",
+        lambda _url, timeout: FakeJWKClient(private_key.public_key()),
+    )
+    settings = Settings(
+        app_env="test",
+        oidc_issuer="https://identity.example.dz/issuer",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.dz/jwks",
+    )
+    now = int(time.time())
+    token = jwt.encode(
+        {
+            "iss": settings.oidc_issuer,
+            "aud": "another-api",
+            "sub": "subject-abc",
+            "iat": now,
+            "exp": now + 300,
+        },
+        private_key,
+        algorithm="RS256",
+    )
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token(token, settings)
+
+
+def test_decode_access_token_requires_oidc_configuration():
+    settings = Settings(app_env="test")
+    with pytest.raises(OIDCConfigurationError):
+        decode_access_token("token", settings)
