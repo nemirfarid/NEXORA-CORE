@@ -8,6 +8,7 @@ from app.config import Settings
 from app.db.base import Base
 from app.db.models import (
     Application,
+    ApplicationModule,
     AuditEvent,
     Identity,
     Membership,
@@ -269,6 +270,67 @@ def test_registry_http_denies_when_identity_or_application_is_suspended(tmp_path
         denied = client.get(base)
         assert denied.status_code == 403
         assert denied.json()["detail"] == "Permission denied"
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_core_registry_read_returns_only_authorized_metadata_and_omits_config(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        with application.state.session_factory() as session:
+            identity = session.scalar(select(Identity))
+            beautizy = session.scalar(select(Application).where(Application.slug == "beautizy"))
+            medizy = session.scalar(select(Application).where(Application.slug == "medizy"))
+            assert identity is not None and beautizy is not None and medizy is not None
+            # An active membership without registry:read must not disclose that app.
+            session.add(Membership(identity_id=identity.id, application_id=medizy.id))
+            session.add_all([
+                ApplicationModule(
+                    application_id=beautizy.id,
+                    module_key="appointments",
+                    display_name="Appointments",
+                    config_json={"internal_flag": True},
+                ),
+                ApplicationModule(
+                    application_id=medizy.id,
+                    module_key="private-module",
+                    display_name="Private module",
+                    config_json={"private": True},
+                ),
+            ])
+            session.commit()
+
+        response = client.get("/api/v1/core/registry")
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["contract_version"] == "nexora.core.registry.v1"
+        assert [item["slug"] for item in payload["applications"]] == ["beautizy"]
+        assert payload["applications"][0]["module_count"] == 1
+        module = payload["applications"][0]["modules"][0]
+        assert module["module_key"] == "appointments"
+        assert module["display_name"] == "Appointments"
+        assert "config_json" not in module
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_core_registry_read_returns_empty_for_unregistered_or_inactive_identity(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        with application.state.session_factory() as session:
+            identity = session.scalar(select(Identity))
+            assert identity is not None
+            identity.is_active = False
+            session.commit()
+
+        response = client.get("/api/v1/core/registry")
+        assert response.status_code == 200
+        assert response.json() == {
+            "contract_version": "nexora.core.registry.v1",
+            "applications": [],
+        }
     finally:
         client.close()
         application.state.engine.dispose()
