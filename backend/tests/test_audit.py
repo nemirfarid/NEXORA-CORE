@@ -1,0 +1,85 @@
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
+from app.audit.events import AuditEventRepository, sanitize_audit_metadata
+from app.auth.oidc import AuthenticatedPrincipal
+from app.config import Settings
+from app.db.models import Application, AuditEvent
+from app.db.session import build_engine, build_session_factory
+
+
+def test_audit_metadata_is_allowlisted_and_credentials_are_omitted():
+    safe = sanitize_audit_metadata({
+        "module_key": "catalog",
+        "changed_fields": ["display_name", "config_json"],
+        "access_token": "secret-token",
+        "password": "secret-password",
+        "unapproved_payload": {"patient": "must not be logged"},
+    })
+    assert safe == {
+        "module_key": "catalog",
+        "changed_fields": ["display_name", "config_json"],
+    }
+
+
+def test_audit_events_are_append_only_in_sqlite(tmp_path):
+    database = tmp_path / "audit.sqlite"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database.as_posix()}")
+    command.upgrade(config, "head")
+
+    engine = build_engine(Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}"))
+    factory = build_session_factory(engine)
+    principal = AuthenticatedPrincipal("https://issuer.example", "audit-actor")
+    try:
+        with factory() as session:
+            application = Application(slug="audit-beautizy", name="Audit BEAUTIZY")
+            session.add(application)
+            session.flush()
+            event = AuditEventRepository(session).append(
+                principal=principal,
+                application_id=application.id,
+                action="module.created",
+                resource_type="application_module",
+                resource_id="module-123",
+                request_id="request-123",
+                metadata={
+                    "module_key": "catalog",
+                    "changed_fields": ["display_name"],
+                    "authorization": "Bearer secret",
+                    "private_payload": {"anything": "sensitive"},
+                },
+            )
+            event_id = event.id
+            session.commit()
+
+        with factory() as session:
+            event = session.scalar(select(AuditEvent).where(AuditEvent.id == event_id))
+            assert event is not None
+            assert event.actor_subject == "audit-actor"
+            assert event.request_id == "request-123"
+            assert event.metadata_json == {
+                "module_key": "catalog",
+                "changed_fields": ["display_name"],
+            }
+            event.action = "tampered.action"
+            with pytest.raises(IntegrityError):
+                session.commit()
+            session.rollback()
+
+        with factory() as session:
+            event = session.scalar(select(AuditEvent).where(AuditEvent.id == event_id))
+            session.delete(event)
+            with pytest.raises(IntegrityError):
+                session.commit()
+            session.rollback()
+
+        with factory() as session:
+            event = session.scalar(select(AuditEvent).where(AuditEvent.id == event_id))
+            assert event is not None
+            assert event.action == "module.created"
+    finally:
+        engine.dispose()
