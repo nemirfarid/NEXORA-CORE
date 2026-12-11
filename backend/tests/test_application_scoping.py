@@ -105,7 +105,7 @@ def test_create_update_delete_derive_scope_from_authorized_slug(tmp_path):
             session.commit()
             with pytest.raises(AccessDeniedError):
                 repository.create_module(principal, "medizy", "records", "Records")
-            with pytest.raises(ScopedResourceNotFoundError):
+            with pytest.raises(AccessDeniedError):
                 repository.update_module(principal, "medizy", created_id, display_name="Forged")
             repository.delete_module(principal, "beautizy", created_id)
             session.commit()
