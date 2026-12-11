@@ -10,12 +10,18 @@ run_id="${GITHUB_RUN_ID:-local}"
 attempt="${GITHUB_RUN_ATTEMPT:-1}"
 restore_source_db="nexora_restore_source_${run_id}_${attempt}"
 restore_target_db="nexora_restore_target_${run_id}_${attempt}"
-dump_file="$(mktemp "${RUNNER_TEMP:-/tmp}/nexora-core-restore.XXXXXX.dump")"
+container_dump="/tmp/nexora-core-restore-${run_id}-${attempt}.dump"
+postgres_container="$(docker ps --filter ancestor=postgres:16 --format '{{.ID}}' | head -n 1)"
+
+if [[ -z "$postgres_container" ]]; then
+  echo "Could not locate the PostgreSQL 16 service container." >&2
+  exit 1
+fi
 
 cleanup() {
+  docker exec "$postgres_container" rm -f "$container_dump" >/dev/null 2>&1 || true
   dropdb --if-exists "$restore_target_db" >/dev/null 2>&1 || true
   dropdb --if-exists "$restore_source_db" >/dev/null 2>&1 || true
-  rm -f "$dump_file"
 }
 trap cleanup EXIT
 
@@ -43,9 +49,10 @@ VALUES (
 );
 SQL
 
-pg_dump --format=custom --no-owner --no-privileges --file="$dump_file" "$restore_source_db"
+# Use pg_dump/pg_restore from the same PostgreSQL 16 image as the server.
+docker exec "$postgres_container" pg_dump -U "$PGUSER" --format=custom --no-owner --no-privileges --file="$container_dump" "$restore_source_db"
 createdb "$restore_target_db"
-pg_restore --exit-on-error --no-owner --no-privileges --dbname="$restore_target_db" "$dump_file"
+docker exec "$postgres_container" pg_restore -U "$PGUSER" --exit-on-error --no-owner --no-privileges --dbname="$restore_target_db" "$container_dump"
 
 assert_query() {
   local query="$1"
