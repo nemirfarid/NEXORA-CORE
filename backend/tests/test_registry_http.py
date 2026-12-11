@@ -1,0 +1,143 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app.auth.dependencies import get_current_principal
+from app.auth.oidc import AuthenticatedPrincipal
+from app.config import Settings
+from app.db.base import Base
+from app.db.models import (
+    Application,
+    AuditEvent,
+    Identity,
+    Membership,
+    MembershipRole,
+    Permission,
+    Role,
+    RolePermission,
+)
+from app.db.session import build_engine, build_session_factory, get_db_session
+from app.main import create_app
+
+PRINCIPAL = AuthenticatedPrincipal("https://issuer.example", "http-api-user")
+
+
+def build_client(tmp_path):
+    database = tmp_path / "http-registry.sqlite"
+    settings = Settings(app_env="test", database_url=f"sqlite:///{database.as_posix()}")
+    application = create_app(settings)
+    Base.metadata.create_all(application.state.engine)
+    factory = application.state.session_factory
+
+    with factory() as session:
+        identity = Identity(issuer=PRINCIPAL.issuer, subject=PRINCIPAL.subject)
+        beautizy = Application(slug="beautizy", name="BEAUTIZY")
+        medizy = Application(slug="medizy", name="MEDIZY")
+        manager = Role(code="registry_manager")
+        reader = Role(code="registry_reader")
+        manage = Permission(code="registry:manage")
+        read = Permission(code="registry:read")
+        session.add_all([identity, beautizy, medizy, manager, reader, manage, read])
+        session.flush()
+        membership = Membership(identity_id=identity.id, application_id=beautizy.id)
+        session.add(membership)
+        session.flush()
+        session.add_all([
+            MembershipRole(membership_id=membership.id, role_id=manager.id),
+            MembershipRole(membership_id=membership.id, role_id=reader.id),
+            RolePermission(role_id=manager.id, permission_id=manage.id),
+            RolePermission(role_id=reader.id, permission_id=read.id),
+        ])
+        session.commit()
+
+    def override_principal():
+        return PRINCIPAL
+
+    def override_session():
+        with factory() as session:
+            yield session
+
+    application.dependency_overrides[get_current_principal] = override_principal
+    application.dependency_overrides[get_db_session] = override_session
+    return TestClient(application), application
+
+
+def test_registry_http_crud_is_authenticated_scoped_and_audited(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        base = "/api/v1/applications/beautizy/modules"
+        created = client.post(base, json={
+            "module_key": "appointments",
+            "display_name": "Appointments",
+            "config_json": {"visible": True},
+        })
+        assert created.status_code == 201
+        module = created.json()
+        assert module["module_key"] == "appointments"
+        module_id = module["id"]
+
+        listed = client.get(base)
+        assert listed.status_code == 200
+        assert [item["id"] for item in listed.json()] == [module_id]
+
+        fetched = client.get(f"{base}/{module_id}")
+        assert fetched.status_code == 200
+        assert fetched.json()["config_json"] == {"visible": True}
+
+        updated = client.patch(f"{base}/{module_id}", json={
+            "display_name": "Appointment Center",
+            "is_enabled": False,
+        })
+        assert updated.status_code == 200
+        assert updated.json()["display_name"] == "Appointment Center"
+        assert updated.json()["is_enabled"] is False
+
+        duplicate = client.post(base, json={
+            "module_key": "appointments",
+            "display_name": "Duplicate",
+        })
+        assert duplicate.status_code == 409
+
+        # A valid module ID cannot be used through another application's URL.
+        assert client.get(f"/api/v1/applications/medizy/modules/{module_id}").status_code == 403
+        assert client.patch(
+            f"/api/v1/applications/medizy/modules/{module_id}",
+            json={"display_name": "Forged"},
+        ).status_code == 403
+        assert client.delete(f"/api/v1/applications/medizy/modules/{module_id}").status_code == 403
+
+        deleted = client.delete(f"{base}/{module_id}")
+        assert deleted.status_code == 204
+        assert client.get(f"{base}/{module_id}").status_code == 404
+
+        with application.state.session_factory() as session:
+            actions = list(session.scalars(select(AuditEvent.action)).all())
+            assert actions.count("module.created") == 1
+            assert actions.count("module.updated") == 1
+            assert actions.count("module.deleted") == 1
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_registry_http_requires_authentication(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        application.dependency_overrides.pop(get_current_principal)
+        response = client.get("/api/v1/applications/beautizy/modules")
+        assert response.status_code == 401
+    finally:
+        client.close()
+        application.state.engine.dispose()
+
+
+def test_registry_http_rejects_invalid_module_payload(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        response = client.post("/api/v1/applications/beautizy/modules", json={
+            "module_key": "Invalid Key",
+            "display_name": "Invalid",
+        })
+        assert response.status_code == 422
+    finally:
+        client.close()
+        application.state.engine.dispose()
