@@ -251,3 +251,10 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - Added `docs/ROLE_CATALOG_GOVERNANCE_V0.1.md`: the repository has no production role seed/catalogue; role codes observed in tests are fixtures only. The current Role model is global and has no application eligibility or risk metadata.
 - Recommended (not implemented) an explicit `application_roles` eligibility relation and risk-based approval classes. The BEAUTIZY/MEDIZY/ILMIZY production role matrix remains undefined because no authorized production database inventory is available.
 - No runtime code, migration, permission, role, identity or grant was changed.
+
+
+## Plan de migration de gouvernance des accès — 2026-12-11
+- Ajout de `docs/ACCESS_GOVERNANCE_MIGRATION_PLAN_V0.1.md` : inventaire préalable, compatibilité SQLite/PostgreSQL, stratégie Expand/Migrate/Contract, conservation de l'historique, sauvegarde/restauration, rollback, tests RLS avec rôle PostgreSQL non propriétaire et gates GO/NO-GO.
+- Le plan s'appuie sur l'ORM et les migrations existantes : les rôles et permissions sont globaux, les memberships sont liées aux applications, SQLite active les FK, et Alembic utilise le metadata SQLAlchemy et l'URL configurée par environnement.
+- Aucun inventaire de base de production n'est disponible ; la matrice rôle/application et les politiques d'approbation restent à valider.
+- Documentation uniquement : aucune migration, table, route, permission, identité, membership, rôle, grant, politique RLS ou donnée de production n'a été modifié. Pas de déploiement.
