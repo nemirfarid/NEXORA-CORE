@@ -590,3 +590,31 @@ def test_core_users_read_excludes_inactive_memberships_and_identities(tmp_path):
     finally:
         client.close()
         application.state.engine.dispose()
+
+@pytest.mark.parametrize("suspended_record", ["identity", "membership"])
+@pytest.mark.parametrize("endpoint", ["users", "roles"])
+def test_core_users_and_roles_reads_deny_inactive_calling_identity_or_membership(
+    tmp_path, suspended_record, endpoint,
+):
+    client, application = build_client(tmp_path)
+    try:
+        with application.state.session_factory() as session:
+            if suspended_record == "identity":
+                record = session.scalar(
+                    select(Identity).where(Identity.subject == PRINCIPAL.subject)
+                )
+            else:
+                record = session.scalar(select(Membership))
+            assert record is not None
+            record.is_active = False
+            session.commit()
+
+        response = client.get(
+            f"/api/v1/core/{endpoint}",
+            params={"application_slug": "beautizy"},
+        )
+        assert response.status_code == 403
+        assert response.json()["detail"] == "Permission denied"
+    finally:
+        client.close()
+        application.state.engine.dispose()
