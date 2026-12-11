@@ -7,7 +7,10 @@ from sqlalchemy.orm import Session
 from app.auth.authorization import has_permission
 from app.auth.dependencies import get_current_principal
 from app.auth.oidc import AuthenticatedPrincipal
-from app.db.models import (\n    Application, ApplicationModule, AuditEvent, Identity, Membership,\n    MembershipRole, Permission, Role, RolePermission,\n)
+from app.db.models import (
+    Application, ApplicationModule, AuditEvent, Identity, Membership,
+    MembershipRole, Permission, Role, RolePermission,
+)
 from app.db.session import get_db_session
 
 router = APIRouter(prefix="/core", tags=["core context"])
