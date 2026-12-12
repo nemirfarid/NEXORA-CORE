@@ -51,7 +51,7 @@ Les rôles de test ne doivent pas être copiés dans cette matrice. Aucun rôle 
 
 1. Une association application-rôle est explicitement activée avant qu'un rôle puisse être demandé ou provisionné.
 2. Une association désactivée bloque les nouvelles demandes et le provisionnement, sans effacer les affectations ou événements historiques.
-3. Les rôles R2/R3 exigent une séparation stricte des acteurs ; R3 exige un quorum ou un second approbateur indépendant défini par politique.
+3. Les rôles classés Élevé ou Critique exigent une séparation stricte des acteurs selon la politique approuvée ; le niveau Critique exige un quorum ou un second approbateur indépendant.
 4. Les permissions effectives sont calculées à partir des mappings persistés et du contexte d'application, jamais d'un code transmis par le client.
 5. Une modification du mapping permissions d'un rôle doit être traitée comme une opération privilégiée, versionnée et auditée ; elle ne doit pas être incluse dans le simple workflow d'accès utilisateur.
 6. Toute migration doit inventorier les rôles et grants déjà persistés avant d'activer des règles plus strictes. Aucune réinterprétation silencieuse des données historiques.
