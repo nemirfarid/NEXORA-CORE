@@ -14,7 +14,95 @@ export type ApiErrorCode =
   | 'DUPLICATE_IDENTIFIER'
   | 'ISOLATION_POLICY_VIOLATION'
   | 'NOT_FOUND'
-  | 'SIMULATED_TRANSPORT_ERROR';
+  | 'SIMULATED_TRANSPORT_ERROR'
+  | 'AUTHENTICATION_REQUIRED'
+  | 'SESSION_EXPIRED'
+  | 'PERMISSION_DENIED'
+  | 'SERVICE_UNAVAILABLE'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR'
+  | 'NOT_IMPLEMENTED';
+
+export interface CoreContext {
+  contract_version: 'nexora.core.context.v1';
+  principal: { issuer: string; subject: string };
+  identity: { registered: boolean; active: boolean };
+  applications: Array<{
+    slug: string;
+    name: string;
+    membership_active: true;
+    module_count: number | null;
+  }>;
+}
+
+
+export interface CoreRegistryModule {
+  id: string;
+  module_key: string;
+  display_name: string;
+  is_enabled: boolean;
+  created_at: string | null;
+}
+
+export interface CoreRegistryApplication {
+  id: string;
+  slug: string;
+  name: string;
+  module_count: number;
+  modules: CoreRegistryModule[];
+}
+
+export interface CoreRegistry {
+  contract_version: 'nexora.core.registry.v1';
+  applications: CoreRegistryApplication[];
+}
+
+export interface CoreAuditEvent {
+  id: string;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  outcome: string;
+  actor_subject: string;
+  request_id: string | null;
+  metadata: Record<string, unknown>;
+  occurred_at: string | null;
+}
+
+export interface CoreAuditResponse {
+  contract_version: 'nexora.core.audit.v1';
+  application_slug: string;
+  events: CoreAuditEvent[];
+}
+
+export interface CoreUserRecord {
+  identity_id: string;
+  subject: string;
+  identity_active: boolean;
+  membership_id: string;
+  membership_active: boolean;
+  role_codes: string[];
+}
+
+export interface CoreUsersResponse {
+  contract_version: 'nexora.core.users.v1';
+  application_slug: string;
+  users: CoreUserRecord[];
+}
+
+export interface CoreRoleRecord {
+  id: string;
+  code: string;
+  description: string | null;
+  is_system: boolean;
+  permissions: string[];
+}
+
+export interface CoreRolesResponse {
+  contract_version: 'nexora.core.roles.v1';
+  application_slug: string;
+  roles: CoreRoleRecord[];
+}
 
 export interface ApiError {
   code: ApiErrorCode;
@@ -26,7 +114,7 @@ export interface ApiResult<T> {
   ok: boolean;
   data?: T;
   error?: ApiError;
-  contractVersion: 'nexora.core.v0.1';
+  contractVersion: 'nexora.core.v0.1' | 'nexora.core.v0.2';
 }
 
 export interface CreateApplicationInput {
@@ -80,11 +168,16 @@ export interface ApiContractEndpointSpec {
 
 /**
  * Future Independent Backend API Contract for NEXORA CORE.
- * Version 0.1.0 uses a local mock adapter; future versions can swap in an HTTP client
- * implementing this exact interface without modifying UI components.
+ * The local demo adapter remains the default. The HTTP adapter is opt-in and requires
+ * an externally configured OIDC access-token provider and deployed API routes.
  */
 export interface IKernelApiContract {
   getSnapshot(): Promise<ApiResult<KernelSnapshot>>;
+  getCoreContext?(): Promise<ApiResult<CoreContext>>;
+  getCoreRegistry?(): Promise<ApiResult<CoreRegistry>>;
+  getCoreAuditEvents?(applicationSlug: string, limit?: number): Promise<ApiResult<CoreAuditResponse>>;
+  getCoreUsers?(applicationSlug: string): Promise<ApiResult<CoreUsersResponse>>;
+  getCoreRoles?(applicationSlug: string): Promise<ApiResult<CoreRolesResponse>>;
   registerApplication(input: CreateApplicationInput): Promise<ApiResult<RegisteredApplication>>;
   registerModule(input: CreateModuleInput): Promise<ApiResult<RegisteredModule>>;
   registerIntegration(input: CreateIntegrationInput): Promise<ApiResult<IntegrationContract>>;
@@ -96,6 +189,22 @@ export interface IKernelApiContract {
 }
 
 export const FUTURE_API_CONTRACT_SPEC: ApiContractEndpointSpec[] = [
+  {
+    id: 'ep-core-context',
+    method: 'GET',
+    path: '/api/v1/core/context',
+    scope: 'core.context.read',
+    summary: 'Read the authenticated caller identity state and active application memberships.',
+    isolationGuarantee: 'Returns only the caller identity and enabled app memberships; no provisioning or business data.',
+  },
+  {
+    id: 'ep-kernel-snapshot',
+    method: 'GET',
+    path: '/api/v1/core/snapshot',
+    scope: 'core.snapshot.read',
+    summary: 'Load the control-plane snapshot required by the current dashboard UI.',
+    isolationGuarantee: 'Returns CORE registry metadata only; no application business records.',
+  },
   {
     id: 'ep-apps-list',
     method: 'GET',

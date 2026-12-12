@@ -1,0 +1,9 @@
+fastapi==0.167.0
+uvicorn[standard]==0.34.2
+pydantic==2.11.5
+pydantic-settings==2.9.1
+SQLAlchemy==2.0.41
+starlette==1.10.0
+Alembic==1.16.1
+psycopg[binary]==3.2.9
+PyJWT[crypto]==2.15.1

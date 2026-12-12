@@ -1,0 +1,93 @@
+name: Security Audit
+
+# Proposition : réduire les minutes GitHub Actions.
+# - plus de déclenchement "push" sur work/** (la PR vers main suffit)
+# - rien ne tourne tant que la PR est en brouillon (draft)
+# - un nouveau commit annule le run encore en cours sur la même PR
+# - l'audit hebdomadaire du lundi est gardé
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: security-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python-dependencies:
+    name: Python dependency audit
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements-dev.txt
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+      - name: Audit Python dependencies
+        run: pip-audit -r backend/requirements-dev.txt
+
+  frontend-dependencies:
+    name: JavaScript dependency audit
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Audit JavaScript dependencies
+        run: npm audit --audit-level=high
+
+  secret-scan:
+    name: Git history secret scan
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan repository history with Gitleaks
+        shell: bash
+        run: |
+          set +e
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo" \
+            zricethezav/gitleaks:v8.24.2 \
+            detect --source=/repo --config=/repo/.gitleaks.toml --redact --exit-code 1 \
+            --report-format json --report-path /repo/gitleaks-report.json
+          scan_status=$?
+          if [ -f "$GITHUB_WORKSPACE/gitleaks-report.json" ]; then
+            jq -r '.[] | "rule=\(.RuleID) file=\(.File) line=\(.StartLine) commit=\(.Commit) description=\(.Description)"' \
+              "$GITHUB_WORKSPACE/gitleaks-report.json"
+            rm -f "$GITHUB_WORKSPACE/gitleaks-report.json"
+          fi
+          exit "$scan_status"

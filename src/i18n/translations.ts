@@ -39,7 +39,27 @@ export interface TranslationDictionary {
     clearError: string;
     simulatedErrorTitle: string;
     simulatedErrorBody: string;
+    apiConnectionErrorTitle: string;
     retry: string;
+    coreContextTitle: string;
+    coreContextContract: string;
+    coreContextIdentity: string;
+    coreContextRegistered: string;
+    coreContextUnregistered: string;
+    coreContextInactive: string;
+    coreContextApplications: string;
+    coreContextNoApplications: string;
+    coreContextModuleCount: string;
+    coreContextUnavailable: string;
+    apiSnapshotUnavailableTitle: string;
+    apiSnapshotUnavailable: string;
+    coreRegistryTitle: string;
+    coreRegistryUnavailable: string;
+    coreRegistryNoApplications: string;
+    coreRegistryModuleCount: string;
+    coreRegistryLoading: string;
+    active: string;
+    inactive: string;
   };
   dashboard: {
     title: string;
@@ -121,6 +141,18 @@ export interface TranslationDictionary {
     note: string;
     formTitle: string;
     handleHint: string;
+    apiSubtitle: string;
+    selectApplication: string;
+    selectApplicationPlaceholder: string;
+    chooseApplication: string;
+    noApplications: string;
+    noUsers: string;
+    loading: string;
+    accessDenied: string;
+    subject: string;
+    identityStatus: string;
+    membershipStatus: string;
+    assignedRoles: string;
   };
   roles: {
     title: string;
@@ -135,6 +167,17 @@ export interface TranslationDictionary {
     crossAppCol: string;
     allowed: string;
     denied: string;
+    apiSubtitle: string;
+    selectApplication: string;
+    selectApplicationPlaceholder: string;
+    chooseApplication: string;
+    noApplications: string;
+    noRoles: string;
+    loading: string;
+    accessDenied: string;
+    systemRole: string;
+    customRole: string;
+    permissionsList: string;
   };
   audit: {
     title: string;
@@ -146,6 +189,16 @@ export interface TranslationDictionary {
     severity: string;
     summary: string;
     allSeverities: string;
+    apiSubtitle: string;
+    selectApplication: string;
+    selectApplicationPlaceholder: string;
+    chooseApplication: string;
+    noApplications: string;
+    noEvents: string;
+    loading: string;
+    accessDenied: string;
+    outcome: string;
+    requestId: string;
   };
   settings: {
     title: string;
@@ -208,7 +261,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       exportCsv: 'Exporter CSV',
       demoOnlyNotice: 'Mode démonstration local — aucune donnée réelle importée.',
       noCredentialsNotice: 'Aucun mot de passe, jeton ou clé API stocké.',
-      strictIsolationBadge: 'Cloisonnement strict actif',
+      strictIsolationBadge: 'Règle illustrative — démo locale',
       crossAppDenied: 'Accès inter-applications interdit par défaut',
       emptyTitle: 'Aucun élément ne correspond aux filtres actuels',
       emptyAction: 'Réinitialiser les filtres',
@@ -218,12 +271,32 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       simulatedErrorTitle: 'Erreur simulée du contrat d’API',
       simulatedErrorBody:
         'Démonstration de gestion d’incident : le noyau a interrompu la requête locale sans compromettre l’isolation des applications.',
+      apiConnectionErrorTitle: 'Connexion au noyau impossible',
       retry: 'Réessayer',
+      coreContextTitle: 'Contexte authentifié du noyau',
+      coreContextContract: 'Contrat',
+      coreContextIdentity: 'Identité',
+      coreContextRegistered: 'Enregistrée et active',
+      coreContextUnregistered: 'Non provisionnée dans CORE',
+      coreContextInactive: 'Enregistrée mais inactive',
+      coreContextApplications: 'Applications autorisées',
+      coreContextNoApplications: 'Aucune appartenance active',
+      coreContextModuleCount: 'modules',
+      coreContextUnavailable: 'Contexte CORE indisponible',
+      apiSnapshotUnavailableTitle: 'Mode API limité au contexte authentifié',
+      apiSnapshotUnavailable: 'Le backend ne fournit pas encore le snapshot complet du tableau de bord. Le contexte authentifié et le registre limité affichés ci-dessus proviennent de l’API. Les autres vues restent indisponibles en mode API ; aucune donnée de démonstration ne les remplace.',
+      coreRegistryTitle: 'Registre CORE autorisé (données serveur)',
+      coreRegistryUnavailable: 'Registre CORE indisponible',
+      coreRegistryNoApplications: 'Aucune application avec un droit de lecture du registre.',
+      coreRegistryModuleCount: 'modules autorisés',
+      coreRegistryLoading: 'Chargement du registre serveur…',
+      active: 'Actif',
+      inactive: 'Désactivé',
     },
     dashboard: {
       title: 'Tableau de bord central',
       subtitle:
-        'Supervision structurelle du noyau modulaire et du cloisonnement logique entre applications indépendantes.',
+        'Vue de démonstration locale : ces indicateurs ne représentent pas un état opérationnel du backend.',
       kpiApps: 'Applications enregistrées',
       kpiAppsMeta: 'Espaces logiques indépendants',
       kpiModules: 'Modules enregistrés',
@@ -231,11 +304,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       kpiIntegrations: 'Intégrations configurées',
       kpiIntegrationsMeta: 'Spécifications locales sans clé API',
       kpiKernelHealth: 'État général du noyau',
-      kpiKernelHealthValue: 'Nominal (Démo)',
-      kpiKernelHealthMeta: 'Cloisonnement strict vérifié',
+      kpiKernelHealthValue: 'Non évalué (démo)',
+      kpiKernelHealthMeta: 'Aucune vérification runtime du backend',
       isolationTitle: 'Architecture de cloisonnement par application',
       isolationSubtitle:
-        'Chaque application possède son identifiant unique et son propre espace logique ; aucune lecture croisée n’est autorisée par défaut.',
+        'Les espaces et règles affichés sont fictifs ; ils illustrent le modèle cible et ne prouvent pas un cloisonnement runtime.',
       recentActivityTitle: 'Activité récente (fictive)',
       alertsTitle: 'Alertes système fictives',
       acknowledge: 'Acquitter',
@@ -301,7 +374,19 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subtitle:
         'Annuaire fictif de démonstration cloisonné par application. Aucun compte administrateur réel.',
       addBtn: 'Ajouter un profil démo',
-      warningBanner:
+      apiSubtitle: 'Identités et appartenances réelles retournées par CORE. Aucune création ni modification de compte.',
+      selectApplication: 'Application autorisée',
+      selectApplicationPlaceholder: 'Sélectionner une application',
+      chooseApplication: 'Sélectionnez une application pour consulter ses appartenances.',
+      noApplications: 'Aucune application autorisée disponible.',
+      noUsers: 'Aucune identité rattachée à cette application.',
+      loading: 'Chargement des identités…',
+      accessDenied: 'Accès refusé : la permission users:read est requise.',
+      subject: 'Sujet OIDC',
+      identityStatus: 'État de l’identité',
+      membershipStatus: 'État de l’appartenance',
+      assignedRoles: 'Rôles attribués',
+            warningBanner:
         'Données fictives uniquement : aucun mot de passe, aucun email réel et aucune session authentifiée.',
       displayName: 'Nom affiché',
       handle: 'Identifiant fictif',
@@ -314,7 +399,18 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       title: 'Rôles et permissions',
       subtitle:
         'Maquette visuelle de gouvernance RBAC confirmant le verrouillage des accès inter-applications.',
-      mockupNotice:
+      apiSubtitle: 'Rôles réellement attribués et permissions enregistrées pour une application. Consultation seule.',
+      selectApplication: 'Application autorisée',
+      selectApplicationPlaceholder: 'Sélectionner une application',
+      chooseApplication: 'Sélectionnez une application pour consulter ses rôles.',
+      noApplications: 'Aucune application autorisée disponible.',
+      noRoles: 'Aucun rôle attribué à un membre actif de cette application.',
+      loading: 'Chargement des rôles et permissions…',
+      accessDenied: 'Accès refusé : la permission roles:read est requise.',
+      systemRole: 'Rôle système',
+      customRole: 'Rôle personnalisé',
+      permissionsList: 'Permissions effectives du rôle',
+            mockupNotice:
         'Maquette uniquement — matrice illustrative sans moteur d’authentification actif.',
       scopeLabel: 'Portée',
       isolationRuleLabel: 'Règle de cloisonnement',
@@ -337,6 +433,16 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       severity: 'Niveau',
       summary: 'Résumé',
       allSeverities: 'Tous niveaux',
+      apiSubtitle: 'Événements réels fournis par l’API CORE, limités à une application autorisée.',
+      selectApplication: 'Application autorisée',
+      selectApplicationPlaceholder: 'Sélectionner une application',
+      chooseApplication: 'Sélectionnez une application pour charger son journal.',
+      noApplications: 'Aucune application autorisée disponible dans le registre.',
+      noEvents: 'Aucun événement d’audit pour cette application.',
+      loading: 'Chargement des événements d’audit…',
+      accessDenied: 'Accès refusé : la permission audit:read est requise pour cette application.',
+      outcome: 'Résultat',
+      requestId: 'Identifiant de requête',
     },
     settings: {
       title: 'Paramètres généraux',
@@ -387,6 +493,13 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       DUPLICATE_HANDLE: 'Cet identifiant fictif existe déjà dans l’annuaire.',
       STRICT_ISOLATION_LOCKED_V01:
         'Impossible de désactiver le cloisonnement strict dans la version 0.1.0.',
+      AUTHENTICATION_REQUIRED: 'Une authentification est requise pour accéder au serveur.',
+      SESSION_EXPIRED: 'La session a expiré. Reconnectez-vous auprès du fournisseur d’identité.',
+      PERMISSION_DENIED: 'Votre compte ne possède pas les autorisations nécessaires.',
+      SERVICE_UNAVAILABLE: 'Le service API est indisponible ou mal configuré.',
+      NETWORK_ERROR: 'Impossible de joindre le serveur NEXORA CORE.',
+      SERVER_ERROR: 'Le serveur a rencontré une erreur inattendue.',
+      NOT_IMPLEMENTED: 'Cette opération n’est pas encore disponible sur le serveur.',
       UNKNOWN_APPLICATION: 'L’application sélectionnée est introuvable.',
     },
   },
@@ -426,7 +539,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       exportCsv: 'Export CSV',
       demoOnlyNotice: 'Local demonstration mode — no real application data imported.',
       noCredentialsNotice: 'No passwords, tokens, or API keys stored.',
-      strictIsolationBadge: 'Strict isolation active',
+      strictIsolationBadge: 'Illustrative rule — local demo',
       crossAppDenied: 'Cross-application access denied by default',
       emptyTitle: 'No items match the current filters',
       emptyAction: 'Reset filters',
@@ -436,12 +549,32 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       simulatedErrorTitle: 'Simulated API contract error',
       simulatedErrorBody:
         'Error handling demonstration: the kernel halted the local request while preserving strict application isolation.',
+      apiConnectionErrorTitle: 'Cannot connect to NEXORA CORE',
       retry: 'Retry',
+      coreContextTitle: 'Authenticated core context',
+      coreContextContract: 'Contract',
+      coreContextIdentity: 'Identity',
+      coreContextRegistered: 'Registered and active',
+      coreContextUnregistered: 'Not provisioned in CORE',
+      coreContextInactive: 'Registered but inactive',
+      coreContextApplications: 'Authorized applications',
+      coreContextNoApplications: 'No active memberships',
+      coreContextModuleCount: 'modules',
+      coreContextUnavailable: 'CORE context unavailable',
+      apiSnapshotUnavailableTitle: 'API mode limited to authenticated context',
+      apiSnapshotUnavailable: 'The backend does not yet provide the full dashboard snapshot. The authenticated context and limited registry shown above come from the API. Other views remain unavailable in API mode; no demonstration data replaces them.',
+      coreRegistryTitle: 'Authorized CORE registry (server data)',
+      coreRegistryUnavailable: 'CORE registry unavailable',
+      coreRegistryNoApplications: 'No applications with registry read permission.',
+      coreRegistryModuleCount: 'authorized modules',
+      coreRegistryLoading: 'Loading server registry…',
+      active: 'Enabled',
+      inactive: 'Disabled',
     },
     dashboard: {
       title: 'Central Dashboard',
       subtitle:
-        'Structural overview of the modular kernel and logical partitioning across independent applications.',
+        'Local demonstration view: these indicators do not represent the operational state of the backend.',
       kpiApps: 'Registered applications',
       kpiAppsMeta: 'Independent logical namespaces',
       kpiModules: 'Registered modules',
@@ -449,11 +582,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       kpiIntegrations: 'Configured integrations',
       kpiIntegrationsMeta: 'Local specs with zero API keys',
       kpiKernelHealth: 'Overall kernel status',
-      kpiKernelHealthValue: 'Nominal (Demo)',
-      kpiKernelHealthMeta: 'Strict isolation verified',
+      kpiKernelHealthValue: 'Not evaluated (demo)',
+      kpiKernelHealthMeta: 'No backend runtime verification',
       isolationTitle: 'Per-application isolation architecture',
       isolationSubtitle:
-        'Each application owns a unique identifier and isolated logical space; zero cross-app reads are allowed by default.',
+        'Displayed namespaces and rules are fictitious; they illustrate the target model and do not prove runtime isolation.',
       recentActivityTitle: 'Recent activity (mock)',
       alertsTitle: 'Mock system alerts',
       acknowledge: 'Acknowledge',
@@ -519,7 +652,19 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subtitle:
         'Fictitious demonstration directory scoped per application. Zero real administrator accounts.',
       addBtn: 'Add demo profile',
-      warningBanner:
+      apiSubtitle: 'Real identities and memberships returned by CORE. No account creation or changes.',
+      selectApplication: 'Authorized application',
+      selectApplicationPlaceholder: 'Select an application',
+      chooseApplication: 'Select an application to inspect its memberships.',
+      noApplications: 'No authorized applications are available.',
+      noUsers: 'No identities are attached to this application.',
+      loading: 'Loading identities…',
+      accessDenied: 'Access denied: users:read permission is required.',
+      subject: 'OIDC subject',
+      identityStatus: 'Identity status',
+      membershipStatus: 'Membership status',
+      assignedRoles: 'Assigned roles',
+            warningBanner:
         'Fictitious data only: no passwords, no real email addresses, and no live authenticated sessions.',
       displayName: 'Display Name',
       handle: 'Mock Handle',
@@ -532,7 +677,18 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       title: 'Roles & Permissions',
       subtitle:
         'Visual RBAC governance mockup confirming strict cross-application access lockdown.',
-      mockupNotice:
+      apiSubtitle: 'Roles actually assigned and permissions recorded for one application. Read-only view.',
+      selectApplication: 'Authorized application',
+      selectApplicationPlaceholder: 'Select an application',
+      chooseApplication: 'Select an application to inspect its roles.',
+      noApplications: 'No authorized applications are available.',
+      noRoles: 'No roles are assigned to active members of this application.',
+      loading: 'Loading roles and permissions…',
+      accessDenied: 'Access denied: roles:read permission is required.',
+      systemRole: 'System role',
+      customRole: 'Custom role',
+      permissionsList: 'Effective role permissions',
+            mockupNotice:
         'Mockup only — illustrative permission matrix with no active authentication engine.',
       scopeLabel: 'Scope',
       isolationRuleLabel: 'Isolation Rule',
@@ -555,6 +711,16 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       severity: 'Level',
       summary: 'Summary',
       allSeverities: 'All levels',
+      apiSubtitle: 'Real events returned by the CORE API, scoped to one authorized application.',
+      selectApplication: 'Authorized application',
+      selectApplicationPlaceholder: 'Select an application',
+      chooseApplication: 'Select an application to load its audit log.',
+      noApplications: 'No authorized applications are available in the registry.',
+      noEvents: 'No audit events for this application.',
+      loading: 'Loading audit events…',
+      accessDenied: 'Access denied: the audit:read permission is required for this application.',
+      outcome: 'Outcome',
+      requestId: 'Request ID',
     },
     settings: {
       title: 'General Settings',
@@ -604,6 +770,13 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       DUPLICATE_HANDLE: 'This mock handle already exists in the directory.',
       STRICT_ISOLATION_LOCKED_V01:
         'Strict isolation cannot be disabled in NEXORA CORE v0.1.0.',
+      AUTHENTICATION_REQUIRED: 'Sign-in is required to access the backend.',
+      SESSION_EXPIRED: 'Your session has expired. Sign in again with the identity provider.',
+      PERMISSION_DENIED: 'Your account does not have the required permission.',
+      SERVICE_UNAVAILABLE: 'The API service is unavailable or not configured.',
+      NETWORK_ERROR: 'Could not reach the NEXORA CORE server.',
+      SERVER_ERROR: 'The server encountered an unexpected error.',
+      NOT_IMPLEMENTED: 'This operation is not available on the backend yet.',
       UNKNOWN_APPLICATION: 'Selected application could not be found.',
     },
   },
@@ -643,7 +816,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       exportCsv: 'تصدير CSV',
       demoOnlyNotice: 'وضع العرض المحلي — لم يتم استيراد أي بيانات حقيقية.',
       noCredentialsNotice: 'لا يتم تخزين أي كلمات مرور أو مفاتيح برمجية.',
-      strictIsolationBadge: 'عزل صارم مفعّل',
+      strictIsolationBadge: 'قاعدة توضيحية — عرض محلي',
       crossAppDenied: 'الوصول المتبادل بين التطبيقات مرفوض افتراضياً',
       emptyTitle: 'لا توجد عناصر مطابقة لمعايير التصفية الحالية',
       emptyAction: 'إعادة ضبط التصفية',
@@ -653,12 +826,32 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       simulatedErrorTitle: 'خطأ محاكى في عقد الواجهة',
       simulatedErrorBody:
         'عرض لمعالجة الأخطاء: أوقفت النواة الطلب المحلي مع الحفاظ الكامل على عزل التطبيقات.',
+      apiConnectionErrorTitle: 'تعذر الاتصال بنواة NEXORA',
       retry: 'إعادة المحاولة',
+      coreContextTitle: 'سياق النواة الموثّق',
+      coreContextContract: 'العقد',
+      coreContextIdentity: 'الهوية',
+      coreContextRegistered: 'مسجلة ونشطة',
+      coreContextUnregistered: 'غير مهيأة في النواة',
+      coreContextInactive: 'مسجلة لكنها غير نشطة',
+      coreContextApplications: 'التطبيقات المصرح بها',
+      coreContextNoApplications: 'لا توجد عضويات نشطة',
+      coreContextModuleCount: 'وحدات',
+      coreContextUnavailable: 'سياق النواة غير متاح',
+      apiSnapshotUnavailableTitle: 'وضع API يقتصر على السياق الموثّق',
+      apiSnapshotUnavailable: 'لا يوفر الخادم بعد لقطة البيانات الكاملة للوحة التحكم. السياق الموثق والسجل المحدود المعروضان أعلاه مصدرهما الواجهة البرمجية. تظل الأقسام الأخرى غير متاحة في وضع API ولا يتم استبدالها ببيانات تجريبية.',
+      coreRegistryTitle: 'سجل CORE المصرح به (بيانات الخادم)',
+      coreRegistryUnavailable: 'سجل CORE غير متاح',
+      coreRegistryNoApplications: 'لا توجد تطبيقات تملك صلاحية قراءة السجل.',
+      coreRegistryModuleCount: 'وحدات مصرح بها',
+      coreRegistryLoading: 'جارٍ تحميل سجل الخادم…',
+      active: 'مفعّل',
+      inactive: 'معطّل',
     },
     dashboard: {
       title: 'لوحة التحكم المركزية',
       subtitle:
-        'نظرة هيكلية على النواة المعيارية والعزل المنطقي بين التطبيقات المستقلة.',
+        'عرض تجريبي محلي: لا تمثل هذه المؤشرات الحالة التشغيلية الفعلية للخادم.',
       kpiApps: 'التطبيقات المسجلة',
       kpiAppsMeta: 'نطاقات منطقية مستقلة',
       kpiModules: 'الوحدات المسجلة',
@@ -666,11 +859,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       kpiIntegrations: 'التكاملات المهيأة',
       kpiIntegrationsMeta: 'مواصفات محلية بدون مفاتيح API',
       kpiKernelHealth: 'الحالة العامة للنواة',
-      kpiKernelHealthValue: 'مستقرة (تجريبي)',
-      kpiKernelHealthMeta: 'تم التحقق من العزل الصارم',
+      kpiKernelHealthValue: 'غير مُقيّمة (تجريبي)',
+      kpiKernelHealthMeta: 'لم يتم التحقق من الخادم أثناء التشغيل',
       isolationTitle: 'هيكلة العزل لكل تطبيق',
       isolationSubtitle:
-        'يمتلك كل تطبيق معرّفاً فريداً ومساحة منطقية مستقلة؛ ولا يُسمح بأي قراءة متبادلة افتراضياً.',
+        'المساحات والقواعد المعروضة افتراضية؛ وهي توضح النموذج المستهدف ولا تثبت العزل الفعلي أثناء التشغيل.',
       recentActivityTitle: 'النشاط الأخير (تجريبي)',
       alertsTitle: 'تنبيهات النظام التجريبية',
       acknowledge: 'تأكيد الاطلاع',
@@ -736,7 +929,19 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subtitle:
         'دليل تجريبي معزول حسب كل تطبيق. لا توجد أي حسابات إدارية حقيقية.',
       addBtn: 'إضافة ملف تجريبي',
-      warningBanner:
+      apiSubtitle: 'الهويات والعضويات الفعلية التي تعرضها CORE. لا يتم إنشاء الحسابات أو تعديلها.',
+      selectApplication: 'التطبيق المصرح به',
+      selectApplicationPlaceholder: 'اختر تطبيقاً',
+      chooseApplication: 'اختر تطبيقاً لعرض العضويات.',
+      noApplications: 'لا توجد تطبيقات مصرح بها.',
+      noUsers: 'لا توجد هويات مرتبطة بهذا التطبيق.',
+      loading: 'جارٍ تحميل الهويات…',
+      accessDenied: 'تم رفض الوصول: يلزم إذن users:read.',
+      subject: 'معرّف OIDC',
+      identityStatus: 'حالة الهوية',
+      membershipStatus: 'حالة العضوية',
+      assignedRoles: 'الأدوار المسندة',
+            warningBanner:
         'بيانات تجريبية فقط: لا توجد كلمات مرور أو عناوين بريد حقيقية أو جلسات دخول فعلية.',
       displayName: 'الاسم المعروض',
       handle: 'المعرّف التجريبي',
@@ -749,7 +954,18 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       title: 'الأدوار والصلاحيات',
       subtitle:
         'نموذج حوكمة RBAC يوضح إغلاق الوصول المتبادل بين التطبيقات افتراضياً.',
-      mockupNotice:
+      apiSubtitle: 'الأدوار المسندة فعلياً والصلاحيات المسجلة لتطبيق واحد. عرض للقراءة فقط.',
+      selectApplication: 'التطبيق المصرح به',
+      selectApplicationPlaceholder: 'اختر تطبيقاً',
+      chooseApplication: 'اختر تطبيقاً لعرض أدواره.',
+      noApplications: 'لا توجد تطبيقات مصرح بها.',
+      noRoles: 'لا توجد أدوار مسندة لأعضاء نشطين في هذا التطبيق.',
+      loading: 'جارٍ تحميل الأدوار والصلاحيات…',
+      accessDenied: 'تم رفض الوصول: يلزم إذن roles:read.',
+      systemRole: 'دور نظام',
+      customRole: 'دور مخصص',
+      permissionsList: 'الصلاحيات الفعلية للدور',
+            mockupNotice:
         'نموذج استعراضي فقط — مصفوفة صلاحيات توضيحية بدون محرك مصادقة فعلي.',
       scopeLabel: 'النطاق',
       isolationRuleLabel: 'قاعدة العزل',
@@ -772,6 +988,16 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       severity: 'المستوى',
       summary: 'الملخص',
       allSeverities: 'جميع المستويات',
+      apiSubtitle: 'أحداث فعلية مقدمة من واجهة CORE ومحصورة بتطبيق مصرح به.',
+      selectApplication: 'التطبيق المصرح به',
+      selectApplicationPlaceholder: 'اختر تطبيقاً',
+      chooseApplication: 'اختر تطبيقاً لتحميل سجل التدقيق الخاص به.',
+      noApplications: 'لا توجد تطبيقات مصرح بها في السجل.',
+      noEvents: 'لا توجد أحداث تدقيق لهذا التطبيق.',
+      loading: 'جارٍ تحميل أحداث التدقيق…',
+      accessDenied: 'تم رفض الوصول: يلزم إذن audit:read لهذا التطبيق.',
+      outcome: 'النتيجة',
+      requestId: 'معرّف الطلب',
     },
     settings: {
       title: 'الإعدادات العامة',
@@ -821,6 +1047,13 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       DUPLICATE_HANDLE: 'هذا المعرّف التجريبي مسجل مسبقاً في الدليل.',
       STRICT_ISOLATION_LOCKED_V01:
         'لا يمكن تعطيل العزل الصارم في الإصدار NEXORA CORE v0.1.0.',
+      AUTHENTICATION_REQUIRED: 'يلزم تسجيل الدخول للوصول إلى الخادم.',
+      SESSION_EXPIRED: 'انتهت الجلسة. يرجى تسجيل الدخول مجدداً عبر مزود الهوية.',
+      PERMISSION_DENIED: 'لا يملك حسابك الصلاحيات المطلوبة.',
+      SERVICE_UNAVAILABLE: 'خدمة API غير متاحة أو لم يتم إعدادها.',
+      NETWORK_ERROR: 'تعذر الاتصال بخادم NEXORA CORE.',
+      SERVER_ERROR: 'حدث خطأ غير متوقع في الخادم.',
+      NOT_IMPLEMENTED: 'هذه العملية غير متاحة على الخادم حتى الآن.',
       UNKNOWN_APPLICATION: 'تعذر العثور على التطبيق المحدد.',
     },
   },
