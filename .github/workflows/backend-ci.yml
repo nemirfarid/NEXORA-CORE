@@ -1,21 +1,40 @@
 name: Backend CI
 
+# Proposition : réduire les minutes GitHub Actions.
+# - plus de déclenchement "push" sur work/** (la PR vers main lance déjà le CI : avant, chaque commit tournait 2 fois)
+# - rien ne tourne quand seuls docs/ ou des fichiers .md changent
+# - rien ne tourne tant que la PR est en brouillon (draft) ; bouton "Run workflow" disponible pour lancer à la main
+# - un nouveau commit annule le run encore en cours sur la même PR
+# - durée maximale par job pour éviter un job bloqué
+
 on:
   push:
     branches:
       - main
-      - "work/**"
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
@@ -70,7 +89,9 @@ jobs:
         run: bash scripts/postgres_restore_rehearsal.sh
 
   frontend:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -78,6 +99,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
       - name: Verify lockfile reproducibility
