@@ -170,3 +170,23 @@ def test_unhandled_exception_returns_generic_error_and_safe_request_id(tmp_path)
     finally:
         app_client.close()
         application.state.engine.dispose()
+
+
+def test_hsts_header_is_not_sent_outside_production():
+    response = client().get("/health/live")
+    assert "Strict-Transport-Security" not in response.headers
+
+
+def test_hsts_header_is_sent_in_production():
+    settings = Settings(
+        app_env="production",
+        database_url="postgresql+psycopg://nexora@db.example.invalid/nexora",
+        cors_origins=["https://app.example.invalid"],
+        oidc_issuer="https://identity.example.invalid/realms/nexora",
+        oidc_audience="nexora-core-api",
+        oidc_jwks_url="https://identity.example.invalid/realms/nexora/certs",
+    )
+    response = TestClient(create_app(settings)).get("/health/live")
+    assert response.status_code == 200
+    assert response.headers["Strict-Transport-Security"] == "max-age=31536000"
+

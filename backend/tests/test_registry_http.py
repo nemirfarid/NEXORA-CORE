@@ -665,3 +665,17 @@ def test_registry_audit_persists_middleware_request_id(tmp_path):
     finally:
         client.close()
         application.state.engine.dispose()
+
+
+def test_registry_http_rejects_malformed_path_parameters(tmp_path):
+    client, application = build_client(tmp_path)
+    try:
+        assert client.get("/api/v1/applications/Bad_Slug/modules").status_code == 422
+        assert client.get("/api/v1/applications/b/modules").status_code == 422
+        assert client.get("/api/v1/applications/beautizy/modules/" + "a" * 65).status_code == 422
+        assert client.get("/api/v1/applications/beautizy/modules/bad%20id").status_code == 422
+        # A well-formed but unknown module ID still reaches the scoped lookup.
+        assert client.get("/api/v1/applications/beautizy/modules/00000000-0000-0000-0000-000000000000").status_code == 404
+    finally:
+        client.close()
+        application.state.engine.dispose()

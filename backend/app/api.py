@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,6 +18,11 @@ from app.repositories.application_modules import (
 )
 
 router = APIRouter(prefix="/applications/{application_slug}/modules", tags=["application registry"])
+
+# Path parameters are validated before any database lookup. The slug rule matches
+# the query-parameter rule used by the /core endpoints; module IDs are UUID strings.
+ApplicationSlug = Annotated[str, Path(min_length=2, max_length=80, pattern=r"^[a-z][a-z0-9-]*$")]
+ModuleId = Annotated[str, Path(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9-]+$")]
 
 _FORBIDDEN_CONFIG_KEY_PARTS = (
     "secret", "password", "credential", "token", "api_key", "apikey",
@@ -98,7 +103,7 @@ def _request_id(request: Request) -> str | None:
 
 @router.get("", response_model=list[ModuleRead])
 def list_modules(
-    application_slug: str,
+    application_slug: ApplicationSlug,
     principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
     session: Annotated[Session, Depends(get_db_session)],
 ):
@@ -110,8 +115,8 @@ def list_modules(
 
 @router.get("/{module_id}", response_model=ModuleRead)
 def get_module(
-    application_slug: str,
-    module_id: str,
+    application_slug: ApplicationSlug,
+    module_id: ModuleId,
     principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
     session: Annotated[Session, Depends(get_db_session)],
 ):
@@ -123,7 +128,7 @@ def get_module(
 
 @router.post("", response_model=ModuleRead, status_code=status.HTTP_201_CREATED)
 def create_module(
-    application_slug: str,
+    application_slug: ApplicationSlug,
     payload: ModuleCreate,
     request: Request,
     principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
@@ -151,8 +156,8 @@ def create_module(
 
 @router.patch("/{module_id}", response_model=ModuleRead)
 def update_module(
-    application_slug: str,
-    module_id: str,
+    application_slug: ApplicationSlug,
+    module_id: ModuleId,
     payload: ModuleUpdate,
     request: Request,
     principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
@@ -182,8 +187,8 @@ def update_module(
 
 @router.delete("/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_module(
-    application_slug: str,
-    module_id: str,
+    application_slug: ApplicationSlug,
+    module_id: ModuleId,
     request: Request,
     principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
     session: Annotated[Session, Depends(get_db_session)],

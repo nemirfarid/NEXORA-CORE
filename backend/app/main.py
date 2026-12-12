@@ -80,6 +80,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         response.headers["Cache-Control"] = "no-store"
+        if config.app_env == "production":
+            # HTTPS is terminated in front of the API in production; tell browsers
+            # to keep using HTTPS for this host. No includeSubDomains/preload on purpose.
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         return response
 
     application.include_router(registry_router, prefix=config.api_v1_prefix)
