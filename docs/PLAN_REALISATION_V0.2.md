@@ -1015,3 +1015,13 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - PR #1 reste ouverte, en brouillon et non fusionnée ; son HEAD vérifié est `48f9aa8858c5fd2a8c4a6c1731e11c98a3484faa`. La base `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
 - Les validations acceptées ne lèvent pas les gates nécessitant les éléments opérationnels listés ci-dessus. Aucune migration, route d'écriture, attribution de rôle, configuration IdP, donnée de production ou déploiement n'est autorisé par ce checkpoint.
 - Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été touché.
+
+
+## Checkpoint CI et matrice des rôles — 2026-12-12 — commit 645edae
+
+- Le commit documentaire `645edaeb73657a9490d7ab98d7430adcb027ea5e` corrige la dernière formulation résiduelle R2/R3 dans `docs/ROLE_CATALOG_GOVERNANCE_V0.1.md`. Les niveaux affichés sont désormais Faible, Élevé et Critique ; aucune référence R2/R3 ne subsiste dans cette matrice.
+- Les quatre workflows du HEAD exact `645edaeb73657a9490d7ab98d7430adcb027ea5e` sont terminés avec succès : Backend CI push `48903018504`, Security Audit push `48903018467`, Backend CI pull request `48903023577`, Security Audit pull request `48903023612`. Tous les jobs sont terminés avec la conclusion `success`, sans étape en échec.
+- Vérification PR #1 : ouverte, en brouillon, non fusionnée ; HEAD `645edaeb73657a9490d7ab98d7430adcb027ea5e`. La base `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d`.
+- La revue du catalogue confirme qu'aucune matrice réelle d'éligibilité BEAUTIZY/MEDIZY/ILMIZY ne peut être déduite des fixtures de test ou des exemples de contrat. Les endpoints Users/Roles restent en lecture seule ; aucun catalogue assignable de production n'est attesté.
+- Prochaine gate : obtenir un inventaire contrôlé et autorisé des rôles et mappings réellement utilisés par chaque application, puis faire valider leur éligibilité, leurs permissions et leur classe de risque. Tant que ces preuves manquent, ne pas créer de table `application_roles`, migration, route d'écriture, grant ou attribution. Les dépôts applicatifs ne sont pas modifiés dans ce lot.
+- Aucun IdP n'est configuré, aucune identité ou membership de production n'est modifiée et aucun déploiement n'est effectué.
