@@ -17,12 +17,12 @@
   html {
     background-color: var(--nx-canvas);
     color: var(--nx-ivory);
-    font-family: "DM Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    font-family: "DM Sans Variable", "DM Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
     letter-spacing: 0.005em;
   }
 
   html[lang="ar"] {
-    font-family: "IBM Plex Sans Arabic", "DM Sans", system-ui, -apple-system, sans-serif;
+    font-family: "IBM Plex Sans Arabic", "DM Sans Variable", "DM Sans", system-ui, -apple-system, sans-serif;
     letter-spacing: 0;
   }
 
