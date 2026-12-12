@@ -1025,3 +1025,15 @@ Design document: `docs/IDENTITY_ACCESS_GOVERNANCE_V0.1.md`. This is a documentat
 - La revue du catalogue confirme qu'aucune matrice réelle d'éligibilité BEAUTIZY/MEDIZY/ILMIZY ne peut être déduite des fixtures de test ou des exemples de contrat. Les endpoints Users/Roles restent en lecture seule ; aucun catalogue assignable de production n'est attesté.
 - Prochaine gate : obtenir un inventaire contrôlé et autorisé des rôles et mappings réellement utilisés par chaque application, puis faire valider leur éligibilité, leurs permissions et leur classe de risque. Tant que ces preuves manquent, ne pas créer de table `application_roles`, migration, route d'écriture, grant ou attribution. Les dépôts applicatifs ne sont pas modifiés dans ce lot.
 - Aucun IdP n'est configuré, aucune identité ou membership de production n'est modifiée et aucun déploiement n'est effectué.
+
+
+## Revue du périmètre RBAC existant — 2026-12-12 — commit e4d84ea
+
+- Les migrations du dépôt établissent que le socle RBAC central existe déjà : `roles`, `permissions`, `memberships`, `membership_roles` et `role_permissions` sont créées par `0002_identity_and_authorization.py`. Il serait inexact de présenter le RBAC comme absent.
+- Limite vérifiée : `roles` ne porte pas d'identifiant d'application et `role_permissions` ne porte pas de scope applicatif. Une affectation est attachée à une membership d'application, mais le schéma n'exprime pas l'éligibilité du rôle pour cette application. Le mapping permission d'un rôle reste commun lorsqu'il est réutilisé.
+- Le document `docs/ROLE_CATALOG_GOVERNANCE_V0.1.md` précise désormais cette distinction : socle RBAC présent, catalogue d'éligibilité par application absent. La table candidate `application_roles` demeure une proposition, pas une migration approuvée.
+- Aucun changement runtime, modèle, migration, endpoint, rôle, permission, grant, identité, membership ou donnée persistante n'a été effectué. Aucun dépôt BEAUTIZY, MEDIZY ou ILMIZY n'a été modifié ; aucun déploiement.
+- Validation CI du HEAD précédent `c8b11b09d06a9d5770a35d617f290822ef024948` : Backend CI push `48903253416`, Security Audit push `48903253476`, Backend CI pull request `48903259529`, Security Audit pull request `48903259539` — les quatre workflows sont terminés avec succès.
+- Nouveau commit documentaire : `e4d84ea3067e56b67655a353f460d7e95dbe4733`. Sa CI doit être entièrement terminée et inspectée avant toute nouvelle modification.
+- La PR #1 reste ouverte en brouillon et non fusionnée ; `main` reste au SHA `994be26dbb5aa0d436cb4b7593b04880f0ea070d` au dernier contrôle préalable. Vérifier à nouveau ces invariants après la CI.
+- Prochaine gate : inventaire réel, autorisé et sans données métier superflues des rôles/permissions/memberships par application ; ensuite validation de l'éligibilité, du scope des permissions et du risque. Pas de migration ou de route d'écriture avant ces preuves.
